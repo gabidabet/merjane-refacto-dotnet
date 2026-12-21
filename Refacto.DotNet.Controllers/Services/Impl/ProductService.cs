@@ -3,7 +3,7 @@ using Refacto.Dotnet.Data.Contracts;
 
 namespace Refacto.DotNet.Controllers.Services.Impl
 {
-    public class ProductService
+    public class ProductService : IProductService
     {
         private readonly INotificationService _ns;
         private readonly IProductRepository _products;

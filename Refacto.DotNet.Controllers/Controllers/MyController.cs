@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.DotNet.Controllers.Dtos.Product;
 using Refacto.Dotnet.Data.Contracts;
-using Refacto.DotNet.Controllers.Services.Impl;
+using Refacto.DotNet.Controllers.Services;
 
 namespace Refacto.DotNet.Controllers.Controllers
 {
@@ -10,11 +10,11 @@ namespace Refacto.DotNet.Controllers.Controllers
     [Route("orders")]
     public class OrdersController : ControllerBase
     {
-        private readonly ProductService _ps;
+        private readonly IProductService _ps;
         private readonly IOrderRepository _orders;
         private readonly IProductRepository _products;
 
-        public OrdersController(ProductService ps, IOrderRepository orders, IProductRepository products)
+        public OrdersController(IProductService ps, IOrderRepository orders, IProductRepository products)
         {
             _ps = ps;
             _orders = orders;
