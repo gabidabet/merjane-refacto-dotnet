@@ -3,7 +3,7 @@ using Refacto.Dotnet.Data.Entities;
 
 namespace Refacto.Dotnet.Data.Memory
 {
-    public class AppDbContext : DbContext
+    internal class AppDbContext : DbContext
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {

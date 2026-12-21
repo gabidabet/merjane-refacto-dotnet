@@ -4,7 +4,7 @@ using Refacto.Dotnet.Services.Contracts;
 
 namespace Refacto.Dotnet.Services
 {
-    public class ProductService : IProductService
+    internal class ProductService : IProductService
     {
         private readonly INotificationService _ns;
         private readonly IProductRepository _products;

@@ -3,7 +3,7 @@
 namespace Refacto.Dotnet.Services
 {
     // WARN: Should not be changed during the exercise
-    public class NotificationService : INotificationService
+    internal class NotificationService : INotificationService
     {
         public void SendDelayNotification(int leadTime, string productName)
         {

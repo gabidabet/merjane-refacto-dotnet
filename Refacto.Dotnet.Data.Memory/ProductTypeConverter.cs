@@ -7,7 +7,7 @@ namespace Refacto.Dotnet.Data.Memory
     /// Keeps the stored representation of <see cref="ProductType"/> as the upper-case text used so far
     /// ("NORMAL", "SEASONAL", "EXPIRABLE"); unrecognised text reads back as <see cref="ProductType.Unknown"/>.
     /// </summary>
-    public class ProductTypeConverter : ValueConverter<ProductType, string>
+    internal class ProductTypeConverter : ValueConverter<ProductType, string>
     {
         public ProductTypeConverter()
             : base(type => type.ToString().ToUpperInvariant(), text => FromText(text))

@@ -4,7 +4,7 @@ using Refacto.Dotnet.Data.Contracts;
 
 namespace Refacto.Dotnet.Data.Memory
 {
-    public class EfOrderRepository : IOrderRepository
+    internal class EfOrderRepository : IOrderRepository
     {
         private readonly AppDbContext _ctx;
 
