@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Refacto.Dotnet.Controllers.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Refacto.Dotnet.Data.Entities", "Refacto.Dotnet.Data.Entities\Refacto.Dotnet.Data.Entities.csproj", "{FFD55C9F-8647-4873-B03B-CFAA18C0383C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Refacto.Dotnet.Data.Contracts", "Refacto.Dotnet.Data.Contracts\Refacto.Dotnet.Data.Contracts.csproj", "{F30D795D-E71F-4F32-A4E7-02F7BD866D7F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -27,6 +29,10 @@ Global
 		{FFD55C9F-8647-4873-B03B-CFAA18C0383C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{FFD55C9F-8647-4873-B03B-CFAA18C0383C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{FFD55C9F-8647-4873-B03B-CFAA18C0383C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F30D795D-E71F-4F32-A4E7-02F7BD866D7F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F30D795D-E71F-4F32-A4E7-02F7BD866D7F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F30D795D-E71F-4F32-A4E7-02F7BD866D7F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F30D795D-E71F-4F32-A4E7-02F7BD866D7F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

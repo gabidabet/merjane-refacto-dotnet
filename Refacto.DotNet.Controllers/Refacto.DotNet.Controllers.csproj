@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Refacto.Dotnet.Data.Entities\Refacto.Dotnet.Data.Entities.csproj" />
+    <ProjectReference Include="..\Refacto.Dotnet.Data.Contracts\Refacto.Dotnet.Data.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

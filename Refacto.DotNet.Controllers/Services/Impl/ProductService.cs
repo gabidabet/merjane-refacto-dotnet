@@ -1,5 +1,5 @@
 ﻿using Refacto.Dotnet.Data.Entities;
-using Refacto.DotNet.Controllers.Repositories;
+using Refacto.Dotnet.Data.Contracts;
 
 namespace Refacto.DotNet.Controllers.Services.Impl
 {

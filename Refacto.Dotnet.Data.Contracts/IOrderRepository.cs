@@ -1,6 +1,6 @@
 using Refacto.Dotnet.Data.Entities;
 
-namespace Refacto.DotNet.Controllers.Repositories
+namespace Refacto.Dotnet.Data.Contracts
 {
     /// <summary>Port: read access to orders.</summary>
     public interface IOrderRepository

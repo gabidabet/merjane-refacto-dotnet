@@ -7,7 +7,7 @@ Read [`agent.md`](../agent.md) first. This file only covers the EF-specific part
 ## 1. Where EF is allowed
 
 - `Microsoft.EntityFrameworkCore` may be referenced **only** in the adapters: `AppDbContext`, `Repositories/Impl/*`, and the DI setup in `Program.cs`.
-- The controller, `ProductService`, the future use case and the domain talk to `IOrderRepository` and `IProductRepository` (ports in `Repositories/`). Never inject `AppDbContext` into them.
+- The controller, `ProductService`, the future use case and the domain talk to `IOrderRepository` and `IProductRepository` (ports in the `Refacto.Dotnet.Data.Contracts` project). Never inject `AppDbContext` into them.
 - Ports speak in domain terms (`GetWithItems`, `Save`), never `IQueryable`, `DbSet` or `EntityState`. Returning `IQueryable` from a port leaks EF into callers.
 - Adding a data need = write the port method and its test first, then the adapter.
 

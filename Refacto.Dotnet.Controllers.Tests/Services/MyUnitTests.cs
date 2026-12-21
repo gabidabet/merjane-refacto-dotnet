@@ -1,6 +1,6 @@
 ﻿using Moq;
 using Refacto.Dotnet.Data.Entities;
-using Refacto.DotNet.Controllers.Repositories;
+using Refacto.Dotnet.Data.Contracts;
 using Refacto.DotNet.Controllers.Services;
 using Refacto.DotNet.Controllers.Services.Impl;
 

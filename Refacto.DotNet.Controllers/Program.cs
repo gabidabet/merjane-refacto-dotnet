@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Refacto.DotNet.Controllers.Database.Context;
-using Refacto.DotNet.Controllers.Repositories;
+using Refacto.Dotnet.Data.Contracts;
 using Refacto.DotNet.Controllers.Repositories.Impl;
 using Refacto.DotNet.Controllers.Services;
 using Refacto.DotNet.Controllers.Services.Impl;
