@@ -47,7 +47,7 @@ namespace Refacto.Dotnet.E2E.Tests
                 return timings;
             }));
 
-            AssertP95(perClient.SelectMany(t => t).ToArray());
+            AssertP95(perClient.SelectMany(clientTimings => clientTimings).ToArray());
         }
 
         private async Task<double> TimedCall()
@@ -61,7 +61,7 @@ namespace Refacto.Dotnet.E2E.Tests
 
         private static void AssertP95(double[] timings)
         {
-            double[] sorted = timings.OrderBy(t => t).ToArray();
+            double[] sorted = timings.OrderBy(timing => timing).ToArray();
             double p95 = sorted[(int)Math.Ceiling(sorted.Length * 0.95) - 1];
             Assert.True(p95 <= P95BudgetMs, $"p95 was {p95:F1} ms over {sorted.Length} calls (budget {P95BudgetMs} ms, max {sorted[^1]:F1} ms)");
         }

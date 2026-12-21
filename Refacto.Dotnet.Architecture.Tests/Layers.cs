@@ -21,13 +21,13 @@ namespace Refacto.Dotnet.Architecture.Tests
 
         /// <summary>Top-level types written by hand (no compiler-generated closures, enumerators, ...).</summary>
         public static IEnumerable<Type> OwnTypes(Assembly assembly) =>
-            assembly.GetTypes().Where(t => !t.IsNested && !Attribute.IsDefined(t, typeof(CompilerGeneratedAttribute)));
+            assembly.GetTypes().Where(type => !type.IsNested && !Attribute.IsDefined(type, typeof(CompilerGeneratedAttribute)));
 
         /// <summary>Names of the other solution projects this assembly references.</summary>
         public static IEnumerable<string> SolutionReferences(Assembly assembly) =>
             assembly.GetReferencedAssemblies()
-                .Select(a => a.Name!)
-                .Where(n => n.StartsWith("Refacto.", StringComparison.OrdinalIgnoreCase));
+                .Select(referencedAssembly => referencedAssembly.Name!)
+                .Where(assemblyName => assemblyName.StartsWith("Refacto.", StringComparison.OrdinalIgnoreCase));
 
         private static Assembly Load(string name) => Assembly.Load(name);
     }

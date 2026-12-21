@@ -27,23 +27,23 @@ namespace Refacto.Dotnet.Services
             _logger.LogInformation("Order {OrderId} loaded with {ItemCount} products", order.Id, order.Items.Count);
 
             List<Product> sold = new();
-            foreach (Product p in order.Items)
+            foreach (Product product in order.Items)
             {
-                if (TryProcess(p))
+                if (TryProcess(product))
                 {
-                    _logger.LogInformation("Product {ProductId} ({ProductName}, {ProductType}) is sellable (stock {Stock})", p.Id, p.Name, p.Type, p.Available);
-                    sold.Add(p);
+                    _logger.LogInformation("Product {ProductId} ({ProductName}, {ProductType}) is sellable (stock {Stock})", product.Id, product.Name, product.Type, product.Available);
+                    sold.Add(product);
                 }
                 else
                 {
-                    _logger.LogInformation("Product {ProductId} ({ProductName}, {ProductType}) of order {OrderId} cannot be sold (stock {Stock})", p.Id, p.Name, p.Type, order.Id, p.Available);
+                    _logger.LogInformation("Product {ProductId} ({ProductName}, {ProductType}) of order {OrderId} cannot be sold (stock {Stock})", product.Id, product.Name, product.Type, order.Id, product.Available);
                 }
             }
 
             // Spec: stock is decremented at the end of the order, once every product has been handled.
-            foreach (Product p in sold)
+            foreach (Product product in sold)
             {
-                _productService.Sell(p);
+                _productService.Sell(product);
             }
 
             _logger.LogInformation("Processed order {OrderId}: {SoldCount} of {ItemCount} products sold in {ElapsedMs} ms", order.Id, sold.Count, order.Items.Count, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
@@ -51,58 +51,58 @@ namespace Refacto.Dotnet.Services
         }
 
         /// <summary>Returns true when the product can be sold; otherwise the customer is notified as its type requires.</summary>
-        private bool TryProcess(Product p)
+        private bool TryProcess(Product product)
         {
-            switch (p.Type)
+            switch (product.Type)
             {
                 case ProductType.Normal:
-                    return ProcessNormal(p);
+                    return ProcessNormal(product);
                 case ProductType.Seasonal:
-                    return ProcessSeasonal(p);
+                    return ProcessSeasonal(product);
                 case ProductType.Expirable:
-                    return ProcessExpirable(p);
+                    return ProcessExpirable(product);
                 default:
                     return false;
             }
         }
 
-        private bool ProcessNormal(Product p)
+        private bool ProcessNormal(Product product)
         {
-            if (p.Available > 0)
+            if (product.Available > 0)
             {
                 return true;
             }
 
-            if (p.LeadTime > 0)
+            if (product.LeadTime > 0)
             {
-                _productService.NotifyDelay(p.LeadTime, p);
+                _productService.NotifyDelay(product.LeadTime, product);
             }
 
             return false;
         }
 
-        private bool ProcessSeasonal(Product p)
+        private bool ProcessSeasonal(Product product)
         {
             // The first and last day of the season belong to the season.
             DateTime today = DateTime.Today;
-            if (today >= p.SeasonStartDate?.Date && today <= p.SeasonEndDate?.Date && p.Available > 0)
+            if (today >= product.SeasonStartDate?.Date && today <= product.SeasonEndDate?.Date && product.Available > 0)
             {
                 return true;
             }
 
-            _productService.HandleSeasonalProduct(p);
+            _productService.HandleSeasonalProduct(product);
             return false;
         }
 
-        private bool ProcessExpirable(Product p)
+        private bool ProcessExpirable(Product product)
         {
             // The expiry day itself is still valid: a product is unavailable once its expiry date has passed.
-            if (p.Available > 0 && p.ExpiryDate?.Date >= DateTime.Today)
+            if (product.Available > 0 && product.ExpiryDate?.Date >= DateTime.Today)
             {
                 return true;
             }
 
-            _productService.HandleExpiredProduct(p);
+            _productService.HandleExpiredProduct(product);
             return false;
         }
     }

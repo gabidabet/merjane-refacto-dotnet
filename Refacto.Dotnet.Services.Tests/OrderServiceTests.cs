@@ -21,7 +21,7 @@ namespace Refacto.Dotnet.Services.Tests
         {
             // Arrange
             Order order = new() { Id = 7, Items = new List<Product>() };
-            _ = _orders.Setup(o => o.GetWithItems(7)).Returns(order);
+            _ = _orders.Setup(repository => repository.GetWithItems(7)).Returns(order);
 
             // Act
             Order? result = _sut.GetWithItems(7);
@@ -34,7 +34,7 @@ namespace Refacto.Dotnet.Services.Tests
         public void GetWithItems_WhenTheOrderDoesNotExist_ReturnsNull()
         {
             // Arrange
-            _ = _orders.Setup(o => o.GetWithItems(7)).Returns((Order?)null);
+            _ = _orders.Setup(repository => repository.GetWithItems(7)).Returns((Order?)null);
 
             // Act & Assert
             Assert.Null(_sut.GetWithItems(7));

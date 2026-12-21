@@ -21,8 +21,8 @@ namespace Refacto.Dotnet.Data.Memory
         {
             long started = Stopwatch.GetTimestamp();
             Order? order = _ctx.Orders
-                .Include(o => o.Items)
-                .SingleOrDefault(o => o.Id == orderId);
+                .Include(order => order.Items)
+                .SingleOrDefault(order => order.Id == orderId);
             _logger.LogInformation("Loaded order {OrderId} (found: {Found}, {ItemCount} products) in {ElapsedMs} ms", orderId, order is not null, order?.Items.Count ?? 0, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
             return order;
         }

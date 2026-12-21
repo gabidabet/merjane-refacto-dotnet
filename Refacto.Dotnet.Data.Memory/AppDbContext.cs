@@ -19,11 +19,11 @@ namespace Refacto.Dotnet.Data.Memory
 
             // Configure many-to-many relationship between Order and Product
             _ = modelBuilder.Entity<Order>()
-                .HasMany(o => o.Items)
+                .HasMany(order => order.Items)
                 .WithMany(); // Since Product doesn't have a collection for Order
 
             _ = modelBuilder.Entity<Product>()
-                .Property(p => p.Type)
+                .Property(product => product.Type)
                 .HasConversion<ProductTypeConverter>();
 
         }

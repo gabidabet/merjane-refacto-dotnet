@@ -36,9 +36,9 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             Assert.Equal(30, Reload("Grapes").Available);
 
             // Assert: exactly the expected notifications, nothing else
-            Notifications.Verify(n => n.SendDelayNotification(10, "USB Dongle"), Times.Once());
-            Notifications.Verify(n => n.SendExpirationNotification("Milk", milkExpiry), Times.Once());
-            Notifications.Verify(n => n.SendOutOfStockNotification("Grapes"), Times.Once());
+            Notifications.Verify(notification => notification.SendDelayNotification(10, "USB Dongle"), Times.Once());
+            Notifications.Verify(notification => notification.SendExpirationNotification("Milk", milkExpiry), Times.Once());
+            Notifications.Verify(notification => notification.SendOutOfStockNotification("Grapes"), Times.Once());
             Notifications.VerifyNoOtherCalls();
         }
 
@@ -86,7 +86,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(0, Reload("USB Cable").Available);
-            Notifications.Verify(n => n.SendDelayNotification(7, "USB Cable"), Times.Once());
+            Notifications.Verify(notification => notification.SendDelayNotification(7, "USB Cable"), Times.Once());
             Notifications.VerifyNoOtherCalls();
         }
 
@@ -103,7 +103,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(0, Reload("Yogurt").Available);
-            Notifications.Verify(n => n.SendDelayNotification(3, "Yogurt"), Times.Once());
+            Notifications.Verify(notification => notification.SendDelayNotification(3, "Yogurt"), Times.Once());
             Notifications.VerifyNoOtherCalls();
         }
 

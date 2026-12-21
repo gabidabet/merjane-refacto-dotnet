@@ -7,68 +7,68 @@ namespace Refacto.Dotnet.Services
 {
     internal class ProductService : IProductService
     {
-        private readonly INotificationService _ns;
+        private readonly INotificationService _notificationService;
         private readonly IProductRepository _products;
         private readonly ILogger<ProductService> _logger;
 
-        public ProductService(INotificationService ns, IProductRepository products, ILogger<ProductService> logger)
+        public ProductService(INotificationService notificationService, IProductRepository products, ILogger<ProductService> logger)
         {
-            _ns = ns;
+            _notificationService = notificationService;
             _products = products;
             _logger = logger;
         }
 
-        public void NotifyDelay(int leadTime, Product p)
+        public void NotifyDelay(int leadTime, Product product)
         {
-            p.LeadTime = leadTime;
-            _products.Save(p);
-            _ns.SendDelayNotification(leadTime, p.Name);
-            _logger.LogInformation("Delay notification sent for product {ProductId} ({ProductName}): lead time {LeadTime} days", p.Id, p.Name, leadTime);
+            product.LeadTime = leadTime;
+            _products.Save(product);
+            _notificationService.SendDelayNotification(leadTime, product.Name);
+            _logger.LogInformation("Delay notification sent for product {ProductId} ({ProductName}): lead time {LeadTime} days", product.Id, product.Name, leadTime);
         }
 
-        public void Sell(Product p)
+        public void Sell(Product product)
         {
-            int before = p.Available;
-            p.Available -= 1;
-            _products.Save(p);
-            _logger.LogInformation("Sold one unit of product {ProductId} ({ProductName}): stock {StockBefore} -> {StockAfter}", p.Id, p.Name, before, p.Available);
+            int before = product.Available;
+            product.Available -= 1;
+            _products.Save(product);
+            _logger.LogInformation("Sold one unit of product {ProductId} ({ProductName}): stock {StockBefore} -> {StockAfter}", product.Id, product.Name, before, product.Available);
         }
 
-        public void HandleSeasonalProduct(Product p)
+        public void HandleSeasonalProduct(Product product)
         {
             DateTime today = DateTime.Today;
-            if (today.AddDays(p.LeadTime) > p.SeasonEndDate?.Date)
+            if (today.AddDays(product.LeadTime) > product.SeasonEndDate?.Date)
             {
                 // Unavailable: the restock would come after the season. Only the customer is told.
-                _ns.SendOutOfStockNotification(p.Name);
-                _logger.LogInformation("Seasonal product {ProductId} ({ProductName}) unavailable: restock in {LeadTime} days would come after the season end {SeasonEnd:yyyy-MM-dd}; out-of-stock notification sent", p.Id, p.Name, p.LeadTime, p.SeasonEndDate);
+                _notificationService.SendOutOfStockNotification(product.Name);
+                _logger.LogInformation("Seasonal product {ProductId} ({ProductName}) unavailable: restock in {LeadTime} days would come after the season end {SeasonEnd:yyyy-MM-dd}; out-of-stock notification sent", product.Id, product.Name, product.LeadTime, product.SeasonEndDate);
             }
-            else if (p.SeasonStartDate?.Date > today)
+            else if (product.SeasonStartDate?.Date > today)
             {
-                _ns.SendOutOfStockNotification(p.Name);
-                _logger.LogInformation("Seasonal product {ProductId} ({ProductName}) unavailable: the season starts on {SeasonStart:yyyy-MM-dd}; out-of-stock notification sent", p.Id, p.Name, p.SeasonStartDate);
+                _notificationService.SendOutOfStockNotification(product.Name);
+                _logger.LogInformation("Seasonal product {ProductId} ({ProductName}) unavailable: the season starts on {SeasonStart:yyyy-MM-dd}; out-of-stock notification sent", product.Id, product.Name, product.SeasonStartDate);
             }
             else
             {
-                NotifyDelay(p.LeadTime, p);
+                NotifyDelay(product.LeadTime, product);
             }
         }
 
-        public void HandleExpiredProduct(Product p)
+        public void HandleExpiredProduct(Product product)
         {
-            if (p.ExpiryDate is DateTime expiry && expiry.Date < DateTime.Today)
+            if (product.ExpiryDate is DateTime expiry && expiry.Date < DateTime.Today)
             {
-                _ns.SendExpirationNotification(p.Name, expiry);
-                _logger.LogInformation("Expirable product {ProductId} ({ProductName}) expired on {ExpiryDate:yyyy-MM-dd}; expiration notification sent", p.Id, p.Name, expiry);
+                _notificationService.SendExpirationNotification(product.Name, expiry);
+                _logger.LogInformation("Expirable product {ProductId} ({ProductName}) expired on {ExpiryDate:yyyy-MM-dd}; expiration notification sent", product.Id, product.Name, expiry);
             }
-            else if (p.LeadTime > 0)
+            else if (product.LeadTime > 0)
             {
                 // Not expired, so only out of stock: same as a NORMAL product.
-                NotifyDelay(p.LeadTime, p);
+                NotifyDelay(product.LeadTime, product);
             }
             else
             {
-                _logger.LogInformation("Expirable product {ProductId} ({ProductName}) is out of stock without lead time: nobody is notified", p.Id, p.Name);
+                _logger.LogInformation("Expirable product {ProductId} ({ProductName}) is out of stock without lead time: nobody is notified", product.Id, product.Name);
             }
         }
     }

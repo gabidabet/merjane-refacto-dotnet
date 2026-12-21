@@ -29,7 +29,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Middleware
 
             // Assert
             Assert.Equal(2, _logger.Entries.Count);
-            Assert.All(_logger.Entries, e => Assert.Equal(LogLevel.Information, e.Level));
+            Assert.All(_logger.Entries, entry => Assert.Equal(LogLevel.Information, entry.Level));
             Assert.Equal("HTTP POST /orders/1/processOrder started", _logger.Entries[0].Message);
             Assert.StartsWith("HTTP POST /orders/1/processOrder responded 200 in ", _logger.Entries[1].Message);
             Assert.EndsWith(" ms", _logger.Entries[1].Message);
@@ -42,7 +42,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Middleware
         {
             // Arrange
             DefaultHttpContext context = ContextFor("GET", "/x");
-            RequestLoggingMiddleware sut = new(c => { c.Response.StatusCode = status; return Task.CompletedTask; }, _logger);
+            RequestLoggingMiddleware sut = new(context => { context.Response.StatusCode = status; return Task.CompletedTask; }, _logger);
 
             // Act
             await sut.InvokeAsync(context);

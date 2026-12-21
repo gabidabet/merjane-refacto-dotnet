@@ -41,7 +41,7 @@ Notifications go through `INotificationService` (a port; the shipped adapter `No
 
 ```
 Refacto.DotNet.Controllers/
-  Controllers/MyController.cs        class OrdersController (file name != class name); thin: calls IProcessOrderUseCase
+  Controllers/OrdersController.cs    thin: calls IProcessOrderUseCase
   Dtos/Product/ProcessOrderResponse  record(long id)
   Program.cs                          DI wiring, InMemory DB, `public partial class Program` for tests
 Refacto.Dotnet.Services.Contracts/    IProductService, INotificationService (frozen)
@@ -50,8 +50,7 @@ Refacto.Dotnet.Data.Entities/         Order.cs, Product.cs (entities = also the 
 Refacto.Dotnet.Data.Contracts/        data ports: IOrderRepository, IProductRepository (no EF reference); repositories are only used by services (`OrderService`, `ProductService`), never by use cases
 Refacto.Dotnet.Data.Memory/           EF adapters on the InMemory DB: AppDbContext (Order <-> Product many-to-many, no back-nav), EfOrderRepository, EfProductRepository
 Refacto.Dotnet.Controllers.Tests/
-  Controllers/MyControllerIntegrationTests.cs   WebApplicationFactory, mocked INotificationService, 6 products
-  Services/MyUnitTests.cs                       one test on NotifyDelay only
+  Controllers/OrdersControllerIntegrationTests.cs   WebApplicationFactory, mocked INotificationService, 6 products
 ```
 
 ### Known problems (the refactoring targets)
@@ -65,7 +64,7 @@ Refacto.Dotnet.Controllers.Tests/
 - `SaveChanges()` called once per product inside the loop; no transaction; `EntityState.Modified` set manually on one branch only.
 - `NotifyDelay` mutates `LeadTime = leadTime` (a no-op assignment) before saving.
 - Existing tests are weak: the integration test only asserts the order id; the unit test covers 1 of ~12 behaviours.
-- Naming: `_ps`, `_ns`, `_ctx`, `MyController`, `MyUnitTests`; `ProcessOrderResponse(long id)` has a lowercase positional property.
+- Naming: file names must match class names; no `_ps`, `_ns`, `_ctx` or one-letter variables (done, except `ProcessOrderResponse`); `ProcessOrderResponse(long id)` has a lowercase positional property.
 
 ---
 
@@ -108,7 +107,7 @@ Guidelines:
 
 ### 3.3 Code clarity
 
-- Names state intent: `ProcessOrderUseCase`, `product.TryReserveOne()`, `IsInSeason(today)`; no `_ps`/`_ns`/`_ctx`, no `MyController`/`MyUnitTests`. Rename files to match class names.
+- Names state intent: `ProcessOrderUseCase`, `product.TryReserveOne()`, `IsInSeason(today)`; no `_ps`/`_ns`/`_ctx`, no one-letter variables or lambda parameters (`p`, `m`, `o`; only a loop index `i` and discards `_` are fine), no `MyController`/`MyUnitTests`. File names must match the class names.
 - Early returns / guard clauses over nested ifs; methods ≤ ~15 lines; one level of abstraction per method.
 - Remove dead code and debug output (`Console.WriteLine`, unused locals/fields, redundant branches *only once covered by tests*).
 - Prefer `var`-free explicit style consistent with the repo? The repo uses explicit types and `_ =` discards; follow existing style unless refactoring the area wholesale — be consistent within a file.

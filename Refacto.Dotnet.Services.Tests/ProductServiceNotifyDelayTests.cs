@@ -6,13 +6,13 @@ using Refacto.Dotnet.Services.Contracts;
 
 namespace Refacto.Dotnet.Services.Tests
 {
-    public class MyUnitTests
+    public class ProductServiceNotifyDelayTests
     {
         private readonly Mock<INotificationService> _mockNotificationService;
         private readonly Mock<IProductRepository> _mockProducts;
         private readonly IProductService _productService;
 
-        public MyUnitTests()
+        public ProductServiceNotifyDelayTests()
         {
             _mockNotificationService = new Mock<INotificationService>();
             _mockProducts = new Mock<IProductRepository>();
@@ -20,7 +20,7 @@ namespace Refacto.Dotnet.Services.Tests
         }
 
         [Fact]
-        public void Test()
+        public void NotifyDelay_SavesTheProductAndSendsTheDelayNotification()
         {
             // GIVEN
             Product product = new()

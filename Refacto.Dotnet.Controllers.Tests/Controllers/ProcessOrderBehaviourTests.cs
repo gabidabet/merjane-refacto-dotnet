@@ -31,12 +31,12 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
                 builder.ConfigureServices(services =>
                 {
-                    ServiceDescriptor? options = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+                    ServiceDescriptor? options = services.SingleOrDefault(descriptor => descriptor.ServiceType == typeof(DbContextOptions<AppDbContext>));
                     if (options != null)
                     {
                         _ = services.Remove(options);
                     }
-                    _ = services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(databaseName));
+                    _ = services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(databaseName));
                     _ = services.AddScoped(_ => _notifications.Object);
                 }));
             _client = _factory.CreateClient();
@@ -124,7 +124,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(0, Reload("USB Dongle").Available);
-            _notifications.Verify(n => n.SendDelayNotification(10, "USB Dongle"), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(10, "USB Dongle"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -177,7 +177,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(30, Reload("Grapes").Available);
-            _notifications.Verify(n => n.SendOutOfStockNotification("Grapes"), Times.Once());
+            _notifications.Verify(notification => notification.SendOutOfStockNotification("Grapes"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -196,7 +196,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(4, Reload("Cherries").Available);
-            _notifications.Verify(n => n.SendOutOfStockNotification("Cherries"), Times.Once());
+            _notifications.Verify(notification => notification.SendOutOfStockNotification("Cherries"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -214,7 +214,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             _ = await Post(order.Id);
 
             // Assert
-            _notifications.Verify(n => n.SendDelayNotification(5, "Strawberry"), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(5, "Strawberry"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -252,7 +252,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(6, Reload("Milk").Available);
-            _notifications.Verify(n => n.SendExpirationNotification("Milk", expiry), Times.Once());
+            _notifications.Verify(notification => notification.SendExpirationNotification("Milk", expiry), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -305,7 +305,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         private Product Reload(string name)
         {
             _context.ChangeTracker.Clear();
-            return _context.Products.AsNoTracking().Single(p => p.Name == name);
+            return _context.Products.AsNoTracking().Single(product => product.Name == name);
         }
     }
 }

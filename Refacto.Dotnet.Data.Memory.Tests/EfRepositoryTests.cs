@@ -75,7 +75,7 @@ namespace Refacto.Dotnet.Data.Memory.Tests
 
             // Assert
             Assert.NotNull(order);
-            Assert.Equal(new[] { "A", "B" }, order!.Items!.Select(p => p.Name).OrderBy(n => n));
+            Assert.Equal(new[] { "A", "B" }, order!.Items!.Select(product => product.Name).OrderBy(name => name));
         }
 
         [Fact]

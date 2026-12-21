@@ -10,13 +10,13 @@ using Refacto.Dotnet.Services.Contracts;
 namespace Refacto.Dotnet.Controllers.Tests.Controllers
 {
     [Collection("Sequential")]
-    public class MyControllerIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
+    public class OrdersControllerIntegrationTests : IClassFixture<WebApplicationFactory<Program>>
     {
         private readonly WebApplicationFactory<Program> _factory;
         private readonly AppDbContext _context;
         private readonly Mock<INotificationService> _mockNotificationService;
 
-        public MyControllerIntegrationTests(WebApplicationFactory<Program> factory)
+        public OrdersControllerIntegrationTests(WebApplicationFactory<Program> factory)
         {
             _mockNotificationService = new Mock<INotificationService>();
 
@@ -26,7 +26,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
                 {
                     _ = services.AddSingleton(_mockNotificationService.Object);
 
-                    ServiceDescriptor? descriptor = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+                    ServiceDescriptor? descriptor = services.SingleOrDefault(serviceDescriptor => serviceDescriptor.ServiceType == typeof(DbContextOptions<AppDbContext>));
                     if (descriptor != null)
                     {
                         _ = services.Remove(descriptor);
@@ -51,7 +51,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         }
 
         [Fact]
-        public async Task ProcessOrderShouldReturn()
+        public async Task ProcessOrder_WithMixedProducts_ReturnsTheOrderId()
         {
             HttpClient client = _factory.CreateClient();
 

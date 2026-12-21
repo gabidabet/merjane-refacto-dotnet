@@ -34,8 +34,8 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert
             Assert.Equal(15, product.LeadTime);
-            _products.Verify(r => r.Save(product), Times.Once());
-            _notifications.Verify(n => n.SendDelayNotification(15, "RJ45 Cable"), Times.Once());
+            _products.Verify(repository => repository.Save(product), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(15, "RJ45 Cable"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -52,7 +52,7 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert
             Assert.Equal(1, product.Available);
-            _products.Verify(r => r.Save(product), Times.Once());
+            _products.Verify(repository => repository.Save(product), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -73,8 +73,8 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert: spec: the product is considered unavailable: the customer is told, the recorded stock is not rewritten
             Assert.Equal(5, product.Available);
-            _products.Verify(r => r.Save(It.IsAny<Product>()), Times.Never());
-            _notifications.Verify(n => n.SendOutOfStockNotification("Watermelon"), Times.Once());
+            _products.Verify(repository => repository.Save(It.IsAny<Product>()), Times.Never());
+            _notifications.Verify(notification => notification.SendOutOfStockNotification("Watermelon"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -93,8 +93,8 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert
             Assert.Equal(7, product.Available);
-            _products.Verify(r => r.Save(It.IsAny<Product>()), Times.Never());
-            _notifications.Verify(n => n.SendOutOfStockNotification("Grapes"), Times.Once());
+            _products.Verify(repository => repository.Save(It.IsAny<Product>()), Times.Never());
+            _notifications.Verify(notification => notification.SendOutOfStockNotification("Grapes"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -112,7 +112,7 @@ namespace Refacto.Dotnet.Services.Tests
             _sut.HandleSeasonalProduct(product);
 
             // Assert
-            _notifications.Verify(n => n.SendDelayNotification(0, "Peach"), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(0, "Peach"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -130,7 +130,7 @@ namespace Refacto.Dotnet.Services.Tests
             _sut.HandleSeasonalProduct(product);
 
             // Assert
-            _notifications.Verify(n => n.SendDelayNotification(5, "Strawberry"), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(5, "Strawberry"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -151,8 +151,8 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert: spec: expired products are no longer available: the customer is told, the recorded stock is not rewritten
             Assert.Equal(6, product.Available);
-            _products.Verify(r => r.Save(It.IsAny<Product>()), Times.Never());
-            _notifications.Verify(n => n.SendExpirationNotification("Milk", expiry), Times.Once());
+            _products.Verify(repository => repository.Save(It.IsAny<Product>()), Times.Never());
+            _notifications.Verify(notification => notification.SendExpirationNotification("Milk", expiry), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -169,7 +169,7 @@ namespace Refacto.Dotnet.Services.Tests
             _sut.HandleExpiredProduct(product);
 
             // Assert
-            _notifications.Verify(n => n.SendDelayNotification(4, "Yogurt"), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(4, "Yogurt"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -202,7 +202,7 @@ namespace Refacto.Dotnet.Services.Tests
             _sut.HandleExpiredProduct(product);
 
             // Assert
-            _notifications.Verify(n => n.SendDelayNotification(2, "Eggs"), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(2, "Eggs"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
 
@@ -219,7 +219,7 @@ namespace Refacto.Dotnet.Services.Tests
             _sut.HandleExpiredProduct(product);
 
             // Assert
-            _notifications.Verify(n => n.SendDelayNotification(6, "Honey"), Times.Once());
+            _notifications.Verify(notification => notification.SendDelayNotification(6, "Honey"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
     }

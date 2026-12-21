@@ -28,12 +28,12 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
                 builder.ConfigureServices(services =>
                 {
-                    ServiceDescriptor? options = services.SingleOrDefault(d => d.ServiceType == typeof(DbContextOptions<AppDbContext>));
+                    ServiceDescriptor? options = services.SingleOrDefault(descriptor => descriptor.ServiceType == typeof(DbContextOptions<AppDbContext>));
                     if (options != null)
                     {
                         _ = services.Remove(options);
                     }
-                    _ = services.AddDbContext<AppDbContext>(o => o.UseInMemoryDatabase(databaseName));
+                    _ = services.AddDbContext<AppDbContext>(options => options.UseInMemoryDatabase(databaseName));
                     _ = services.AddScoped(_ => Notifications.Object);
                 }));
             Client = _factory.CreateClient();
@@ -72,7 +72,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         protected Product Reload(string name)
         {
             _context.ChangeTracker.Clear();
-            return _context.Products.AsNoTracking().Single(p => p.Name == name);
+            return _context.Products.AsNoTracking().Single(product => product.Name == name);
         }
     }
 }
