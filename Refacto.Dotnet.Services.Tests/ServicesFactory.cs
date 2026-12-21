@@ -1,0 +1,34 @@
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using Refacto.Dotnet.Data.Contracts;
+using Refacto.Dotnet.Services.Contracts;
+
+namespace Refacto.Dotnet.Services.Tests
+{
+    /// <summary>
+    /// Builds the services through their public composition root (<c>AddServices</c>) with every port mocked,
+    /// so the implementations can stay internal.
+    /// </summary>
+    internal static class ServicesFactory
+    {
+        public static T Create<T>(
+            Mock<IOrderRepository>? orders = null,
+            Mock<IProductRepository>? products = null,
+            Mock<INotificationService>? notifications = null,
+            Mock<IProductService>? productService = null) where T : notnull
+        {
+            ServiceCollection services = new();
+            _ = services.AddServices();
+            // Registered last: they replace the real implementations.
+            _ = services.AddSingleton((orders ?? new Mock<IOrderRepository>()).Object);
+            _ = services.AddSingleton((products ?? new Mock<IProductRepository>()).Object);
+            _ = services.AddSingleton((notifications ?? new Mock<INotificationService>()).Object);
+            if (productService is not null)
+            {
+                _ = services.AddSingleton(productService.Object);
+            }
+
+            return services.BuildServiceProvider().GetRequiredService<T>();
+        }
+    }
+}

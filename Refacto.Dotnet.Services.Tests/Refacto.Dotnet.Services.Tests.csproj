@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Moq" />
     <PackageReference Include="xunit" />
@@ -22,7 +22,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Refacto.Dotnet.Data.Memory\Refacto.Dotnet.Data.Memory.csproj" />
     <ProjectReference Include="..\Refacto.Dotnet.Services\Refacto.Dotnet.Services.csproj" />
   </ItemGroup>
 

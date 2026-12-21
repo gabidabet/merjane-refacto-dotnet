@@ -1,4 +1,4 @@
-﻿using Moq;
+using Moq;
 using Refacto.Dotnet.Data.Contracts;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services;
@@ -10,13 +10,13 @@ namespace Refacto.Dotnet.Services.Tests
     {
         private readonly Mock<INotificationService> _mockNotificationService;
         private readonly Mock<IProductRepository> _mockProducts;
-        private readonly ProductService _productService;
+        private readonly IProductService _productService;
 
         public MyUnitTests()
         {
             _mockNotificationService = new Mock<INotificationService>();
             _mockProducts = new Mock<IProductRepository>();
-            _productService = new ProductService(_mockNotificationService.Object, _mockProducts.Object);
+            _productService = ServicesFactory.Create<IProductService>(products: _mockProducts, notifications: _mockNotificationService);
         }
 
         [Fact]
