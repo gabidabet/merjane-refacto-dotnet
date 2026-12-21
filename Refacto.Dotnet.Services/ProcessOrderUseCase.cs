@@ -55,7 +55,9 @@ namespace Refacto.Dotnet.Services
 
         private void ProcessSeasonal(Product p)
         {
-            if (DateTime.Now.Date > p.SeasonStartDate && DateTime.Now.Date < p.SeasonEndDate && p.Available > 0)
+            // The first and last day of the season belong to the season.
+            DateTime today = DateTime.Today;
+            if (today >= p.SeasonStartDate?.Date && today <= p.SeasonEndDate?.Date && p.Available > 0)
             {
                 Sell(p);
             }

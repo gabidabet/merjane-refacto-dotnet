@@ -9,6 +9,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 | Id | Product type | Difference spotted | Status |
 |---|---|---|---|
 | BR-01 | EXPIRABLE | Not sold on its expiry day | Fixed |
+| BR-02 | SEASONAL | First and last day of the season not sellable | Fixed |
 
 ## Entries
 
@@ -19,4 +20,12 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 - **Business rule now:** an expirable product with stock is sold up to and including its expiry date.
 - **Test (written first, failed with stock 2 instead of 1):** `ProcessOrderUseCaseTests.Execute_ExpirableProductExpiringToday_StillSells`.
 - **Change:** `ProcessOrderUseCase.ProcessExpirable` compares `ExpiryDate.Date >= today`.
+
+### BR-02 - The first and last day of a season belong to the season
+
+- **Spec:** "Les produits SEASONAL ne sont disponibles qu'à certaines périodes de l'année." and "si ce délai dépasse la saison de disponibilité, le produit est considéré comme non disponible."
+- **Spotted:** a product was sold only strictly between the start and the end date, so on the first and the last day of the season it was refused even with stock. The unavailable check also compared a date with the current date and time, so on the last day a restock arriving today was already called "beyond the season".
+- **Business rule now:** a seasonal product with stock is sold from the start date to the end date, both included. A restock that lands on the last day still fits the season. All seasonal comparisons are by day.
+- **Tests (written first, failed):** `ProcessOrderUseCaseTests.Execute_SeasonalProductOnFirstOrLastDayOfSeason_Sells` (2 cases) and `ProductServiceTests.HandleSeasonalProduct_OnLastDayOfSeasonWithNoLeadTime_NotifiesDelayNotUnavailable`.
+- **Change:** `ProcessOrderUseCase.ProcessSeasonal` uses `>=` and `<=` on dates; `ProductService.HandleSeasonalProduct` compares dates instead of date and time.
 

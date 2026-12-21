@@ -87,6 +87,24 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
         }
 
         [Fact]
+        public void HandleSeasonalProduct_OnLastDayOfSeasonWithNoLeadTime_NotifiesDelayNotUnavailable()
+        {
+            // Arrange: the restock lands today, and today is still part of the season: it does not "exceed" the season
+            Product product = Persist(new Product
+            {
+                Name = "Peach", Type = ProductType.Seasonal, LeadTime = 0, Available = 0,
+                SeasonStartDate = DateTime.Today.AddDays(-30), SeasonEndDate = DateTime.Today
+            });
+
+            // Act
+            _sut.HandleSeasonalProduct(product);
+
+            // Assert
+            _notifications.Verify(n => n.SendDelayNotification(0, "Peach"), Times.Once());
+            _notifications.VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public void HandleSeasonalProduct_WhenInSeasonAndRestockFitsInSeason_NotifiesDelay()
         {
             // Arrange: in season, plenty of time left, but no stock was available

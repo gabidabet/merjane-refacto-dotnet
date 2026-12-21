@@ -109,6 +109,27 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
             _products.Verify(r => r.Save(p), Times.Once);
         }
 
+        [Theory]
+        [InlineData(0, 10)]   // season starts today
+        [InlineData(-10, 0)]  // season ends today
+        public void Execute_SeasonalProductOnFirstOrLastDayOfSeason_Sells(int startOffsetDays, int endOffsetDays)
+        {
+            // Arrange: spec "disponibles à certaines périodes": the boundary days belong to the season
+            Product p = GivenOrderWith(new Product
+            {
+                Type = ProductType.Seasonal, Available = 3,
+                SeasonStartDate = DateTime.Today.AddDays(startOffsetDays), SeasonEndDate = DateTime.Today.AddDays(endOffsetDays)
+            });
+
+            // Act
+            _ = _sut.Execute(7);
+
+            // Assert
+            Assert.Equal(2, p.Available);
+            _products.Verify(r => r.Save(p), Times.Once);
+            _productService.VerifyNoOtherCalls();
+        }
+
         [Fact]
         public void Execute_SeasonalProductOutOfSeason_DelegatesToProductService()
         {
