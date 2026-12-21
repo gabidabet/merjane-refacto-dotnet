@@ -27,6 +27,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		agent.md = agent.md
 		BUSINESS_LOGIC.md = BUSINESS_LOGIC.md
 		business-release.md = business-release.md
+		.github\workflows\ci.yml = .github\workflows\ci.yml
 		Directory.Build.props = Directory.Build.props
 		Directory.Packages.props = Directory.Packages.props
 		README.md = README.md
@@ -37,11 +38,30 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{A1B2C3D4-0
 	ProjectSection(SolutionItems) = preProject
 		docs\cahier-des-charges.md = docs\cahier-des-charges.md
 		docs\ef-core.md = docs\ef-core.md
+		docs\decisions\0001-hide-repositories-behind-services.md = docs\decisions\0001-hide-repositories-behind-services.md
+		docs\decisions\0002-mocks-over-internals-visible-to.md = docs\decisions\0002-mocks-over-internals-visible-to.md
+		docs\decisions\0003-log-volume-filter.md = docs\decisions\0003-log-volume-filter.md
+		docs\decisions\0004-frozen-files-moved-not-edited.md = docs\decisions\0004-frozen-files-moved-not-edited.md
+		docs\decisions\0005-grpc-for-product-service.md = docs\decisions\0005-grpc-for-product-service.md
+		docs\decisions\README.md = docs\decisions\README.md
 	EndProjectSection
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Refacto.Dotnet.Services.Tests", "Refacto.Dotnet.Services.Tests\Refacto.Dotnet.Services.Tests.csproj", "{8AC55E92-96FF-4F6E-BF1B-63E2F68F3F7C}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Refacto.Dotnet.E2E.Tests", "Refacto.Dotnet.E2E.Tests\Refacto.Dotnet.E2E.Tests.csproj", "{9E408B59-DD6C-418F-9791-546A4CD006B7}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "deploy", "deploy", "{A1B2C3D4-0003-4000-8000-000000000003}"
+	ProjectSection(SolutionItems) = preProject
+		.dockerignore = .dockerignore
+		deploy\README.md = deploy\README.md
+		deploy\docker\Dockerfile = deploy\docker\Dockerfile
+		deploy\helm\refacto-dotnet\Chart.yaml = deploy\helm\refacto-dotnet\Chart.yaml
+		deploy\helm\refacto-dotnet\templates\_helpers.tpl = deploy\helm\refacto-dotnet\templates\_helpers.tpl
+		deploy\helm\refacto-dotnet\templates\deployment.yaml = deploy\helm\refacto-dotnet\templates\deployment.yaml
+		deploy\helm\refacto-dotnet\templates\ingress.yaml = deploy\helm\refacto-dotnet\templates\ingress.yaml
+		deploy\helm\refacto-dotnet\templates\service.yaml = deploy\helm\refacto-dotnet\templates\service.yaml
+		deploy\helm\refacto-dotnet\values.yaml = deploy\helm\refacto-dotnet\values.yaml
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
