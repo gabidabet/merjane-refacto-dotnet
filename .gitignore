@@ -361,3 +361,43 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+## ---------------------------------------------------------------
+## Additions: AI tooling, IDEs and OS files (not part of the code)
+## ---------------------------------------------------------------
+
+# Claude Code internal files (CLAUDE.md / agent.md stay tracked)
+.claude/
+.claude.json
+CLAUDE.local.md
+
+# Other AI assistants' local state
+.cursor/
+.cursorignore
+.windsurf/
+.aider*
+.continue/
+.copilot/
+
+# JetBrains IDEs (Rider / IntelliJ)
+.idea/
+*.sln.iml
+*.iml
+
+# Per-user IDE settings
+*.DotSettings.user
+.vscode/
+
+# OS-generated files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Local scratch / environment files
+*.local
+.env
+.env.*
+*.swp
+*~
