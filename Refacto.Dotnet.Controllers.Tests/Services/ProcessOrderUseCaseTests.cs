@@ -142,6 +142,21 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
         }
 
         [Fact]
+        public void Execute_ExpirableProductExpiringToday_StillSells()
+        {
+            // Arrange: spec "vendus normalement tant qu'ils n'ont pas expiré": the expiry day itself is still valid
+            Product p = GivenOrderWith(new Product { Type = ProductType.Expirable, Available = 2, ExpiryDate = DateTime.Today });
+
+            // Act
+            _ = _sut.Execute(7);
+
+            // Assert
+            Assert.Equal(1, p.Available);
+            _products.Verify(r => r.Save(p), Times.Once);
+            _productService.VerifyNoOtherCalls();
+        }
+
+        [Fact]
         public void Execute_ExpirableProductExpired_DelegatesToProductService()
         {
             // Arrange

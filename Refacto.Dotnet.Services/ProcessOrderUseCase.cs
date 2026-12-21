@@ -67,7 +67,8 @@ namespace Refacto.Dotnet.Services
 
         private void ProcessExpirable(Product p)
         {
-            if (p.Available > 0 && p.ExpiryDate > DateTime.Now.Date)
+            // The expiry day itself is still valid: a product is unavailable once its expiry date has passed.
+            if (p.Available > 0 && p.ExpiryDate?.Date >= DateTime.Today)
             {
                 Sell(p);
             }
