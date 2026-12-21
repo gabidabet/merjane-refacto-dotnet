@@ -5,7 +5,7 @@ using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Services;
 using Refacto.Dotnet.Services.Contracts;
 
-namespace Refacto.Dotnet.Controllers.Tests.Services
+namespace Refacto.Dotnet.Services.Tests
 {
     /// <summary>
     /// Characterization tests of <see cref="ProductService"/>: they pin the CURRENT behaviour

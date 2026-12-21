@@ -39,6 +39,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{A1B2C3D4-0
 		docs\ef-core.md = docs\ef-core.md
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Refacto.Dotnet.Services.Tests", "Refacto.Dotnet.Services.Tests\Refacto.Dotnet.Services.Tests.csproj", "{8AC55E92-96FF-4F6E-BF1B-63E2F68F3F7C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -81,6 +83,10 @@ Global
 		{61762BE6-7EB0-4946-8734-AC1432152F25}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{61762BE6-7EB0-4946-8734-AC1432152F25}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{61762BE6-7EB0-4946-8734-AC1432152F25}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8AC55E92-96FF-4F6E-BF1B-63E2F68F3F7C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8AC55E92-96FF-4F6E-BF1B-63E2F68F3F7C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8AC55E92-96FF-4F6E-BF1B-63E2F68F3F7C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8AC55E92-96FF-4F6E-BF1B-63E2F68F3F7C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

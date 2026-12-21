@@ -4,7 +4,7 @@ using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services;
 using Refacto.Dotnet.Services.Contracts;
 
-namespace Refacto.Dotnet.Controllers.Tests.Services
+namespace Refacto.Dotnet.Services.Tests
 {
     /// <summary>Unit tests of the order use case with every port mocked (no web host, no DB).</summary>
     public class ProcessOrderUseCaseTests

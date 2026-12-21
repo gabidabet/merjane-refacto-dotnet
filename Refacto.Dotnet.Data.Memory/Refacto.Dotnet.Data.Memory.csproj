@@ -8,6 +8,7 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Refacto.Dotnet.Data.Memory.Tests" />
     <InternalsVisibleTo Include="Refacto.Dotnet.Controllers.Tests" />
+    <InternalsVisibleTo Include="Refacto.Dotnet.Services.Tests" />
   </ItemGroup>
 
   <ItemGroup>
