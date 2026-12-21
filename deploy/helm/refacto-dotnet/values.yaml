@@ -1,0 +1,29 @@
+replicaCount: 1
+
+image:
+  repository: refacto-dotnet
+  tag: local
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Set to enable OTLP log export; the console exporter is always on.
+otel:
+  endpoint: ""
+
+env: {}
+
+ingress:
+  enabled: false
+  className: ""
+  host: refacto.example.com
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 256Mi
