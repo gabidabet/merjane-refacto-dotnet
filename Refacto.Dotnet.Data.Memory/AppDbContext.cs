@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Refacto.Dotnet.Data.Entities;
 
-namespace Refacto.DotNet.Controllers.Database.Context
+namespace Refacto.Dotnet.Data.Memory
 {
     public class AppDbContext : DbContext
     {

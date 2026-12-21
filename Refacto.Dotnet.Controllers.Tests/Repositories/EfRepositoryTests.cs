@@ -1,8 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Refacto.DotNet.Controllers.Database.Context;
+using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Data.Contracts;
-using Refacto.DotNet.Controllers.Repositories.Impl;
 
 namespace Refacto.DotNet.Controllers.Tests.Repositories
 {
