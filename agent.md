@@ -26,9 +26,9 @@ Your job is to improve the code without changing its observable behaviour. Focus
 
 Single endpoint: `POST /orders/{orderId}/processOrder` → returns `ProcessOrderResponse(id)`.
 
-For each product in the order, depending on `Product.Type` (a magic string):
+For each product in the order, depending on `Product.Type` (the `ProductType` enum; stored as text `NORMAL`/`SEASONAL`/`EXPIRABLE`):
 
-| Type | Rule in the controller | Fallback |
+| Type | Rule in `ProcessOrderUseCase` | Fallback |
 |---|---|---|
 | `NORMAL` | If `Available > 0` → decrement. Else if `LeadTime > 0` → `ProductService.NotifyDelay` (saves lead time, sends delay notification). | – |
 | `SEASONAL` | If today is strictly inside `(SeasonStartDate, SeasonEndDate)` and `Available > 0` → decrement. | `HandleSeasonalProduct`: if `now + LeadTime > SeasonEnd` → out-of-stock notification + `Available = 0`; else if `SeasonStart > now` → out-of-stock notification; else → `NotifyDelay`. |
@@ -40,11 +40,11 @@ Notifications go through `INotificationService` (a port; the shipped adapter `No
 
 ```
 Refacto.DotNet.Controllers/
-  Controllers/MyController.cs        class OrdersController (file name != class name)
+  Controllers/MyController.cs        class OrdersController (file name != class name); thin: calls IProcessOrderUseCase
   Dtos/Product/ProcessOrderResponse  record(long id)
   Program.cs                          DI wiring, InMemory DB, `public partial class Program` for tests
 Refacto.Dotnet.Services.Contracts/    IProductService, INotificationService (frozen)
-Refacto.Dotnet.Services/              ProductService (rules + persistence call), NotificationService (no-op adapter, frozen)
+Refacto.Dotnet.Services/              ProcessOrderUseCase (order loop + per-type rules), ProductService (rules + persistence call), NotificationService (no-op adapter, frozen)
 Refacto.Dotnet.Data.Entities/         Order.cs, Product.cs (entities = also the domain model)
 Refacto.Dotnet.Data.Contracts/        data ports: IOrderRepository, IProductRepository (no EF reference)
 Refacto.Dotnet.Data.Memory/           EF adapters on the InMemory DB: AppDbContext (Order <-> Product many-to-many, no back-nav), EfOrderRepository, EfProductRepository
@@ -55,7 +55,7 @@ Refacto.Dotnet.Controllers.Tests/
 
 ### Known problems (the refactoring targets)
 
-- **Controller does everything**: data access, business rules, persistence, in one 60-line method with nested ifs.
+- ~~Controller does everything~~ **Done**: the order loop now lives in `ProcessOrderUseCase`; the controller is one call. The use case still does a `switch` on `ProductType` and `ProductService` still saves per product.
 - The controller depends on `IProductService` (done); `AppDbContext` is now confined to `Refacto.Dotnet.Data.Memory` (done).
 - `order` can be `null` → `NullReferenceException` (should be a 404). `order.Items` is nullable too.
 - `Console.WriteLine(order)` debug leftover; unused `ids` variable; unused `_mockDbSet` in tests.
@@ -97,7 +97,7 @@ Guidelines:
 
 - **Driving side**: `OrdersController` only maps HTTP ⇄ use case (parse id, call, translate result/`NotFound`). No rules, no `DbContext`.
 - **Application layer**: a `ProcessOrder` use case (inject via interface) loads the order through a port, applies rules, saves **once**.
-- **Domain**: model product behaviour as polymorphism or a strategy per type (`NormalProduct`, `SeasonalProduct`, `ExpirableProduct`, or `IStockPolicy` implementations) instead of an `if/else` on strings. Replace the type strings with an enum (map at the EF boundary; keep the DB column values unchanged).
+- **Domain**: model product behaviour as polymorphism or a strategy per type (`NormalProduct`, `SeasonalProduct`, `ExpirableProduct`, or `IStockPolicy` implementations) instead of an `if/else` on strings. The type strings are already an enum (`ProductType`, mapped by `ProductTypeConverter` at the EF boundary; DB text unchanged).
 - **Ports** (interfaces owned by the domain/application): `IOrderRepository` (get with items, save), `IClock` (`Today`/`Now`), and the existing `INotificationService` (frozen — do not change its signature; adapt around it).
 - **Adapters**: EF repository wrapping `AppDbContext`; `SystemClock`; the existing `NotificationService`. Only adapters may reference `Microsoft.EntityFrameworkCore`.
 - **EF Core rules**: any data-access work (queries, saving, mapping, concurrency, EF tests) must follow [`docs/ef-core.md`](docs/ef-core.md). It is the repo's EF guide, adapted from the Microsoft docs and the `awesome-copilot` `ef-core` skill. Read it before touching `Refacto.Dotnet.Data.Memory`, `AppDbContext` or any test that uses a `DbContext`.
@@ -121,9 +121,9 @@ Guidelines:
 
 1. Add characterization tests (unit-level via the current `ProductService`/controller, plus a stronger integration test asserting stock levels and notifications for all 6 seed products).
 2. Introduce `IClock`; inject it; make time-dependent tests deterministic.
-3. Extract the use case from the controller; controller becomes thin; add 404 for unknown order (new behaviour — test first, call it out).
+3. **Done** (use case extracted, controller thin). Still open:  add 404 for unknown order (new behaviour — test first, call it out).
 4. Introduce the repository port + EF adapter; remove `AppDbContext` from controller and domain services. **Done**: `IOrderRepository`/`IProductRepository` live in `Refacto.Dotnet.Data.Contracts`; their `Ef*` adapters are in `Refacto.Dotnet.Data.Memory`, following [`docs/ef-core.md`](docs/ef-core.md).
-5. Replace type strings with an enum and per-type policies; delete `ProductService` branching duplication.
+5. Enum **done** (`ProductType`). Still open: per-type policies; delete `ProductService` branching duplication.
 6. Single `SaveChanges` per order; clean naming/files; delete dead code.
 7. Final pass: `dotnet test`, review the diff for any behaviour change not backed by a test.
 

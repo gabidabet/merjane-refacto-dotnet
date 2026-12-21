@@ -26,7 +26,7 @@ POST /orders/{orderId}/processOrder   ->  200 { "id": <orderId> }
 
 | Field | Meaning |
 |---|---|
-| `Type` | `NORMAL`, `SEASONAL` or `EXPIRABLE`. A plain string; any other value is ignored. |
+| `Type` | `NORMAL`, `SEASONAL` or `EXPIRABLE`. The `ProductType` enum, stored as that text. Any other stored text reads as `Unknown` and is ignored. |
 | `Available` | Units in stock. |
 | `LeadTime` | Days needed to get the product back in stock. |
 | `ExpiryDate` | Used by `EXPIRABLE` only. |
@@ -95,15 +95,15 @@ These are covered by tests so that a refactor can't change them by accident. Whe
 
 | # | Quirk | Where it shows |
 |---|---|---|
-| 1 | An **unknown order id returns 500** (null reference), not 404. | `OrdersController`; test `ProcessOrder_WhenOrderDoesNotExist_CurrentlyFailsWithServerError` |
+| 1 | An **unknown order id returns 500** (null reference), not 404. | `ProcessOrderUseCase`; test `ProcessOrder_WhenOrderDoesNotExist_CurrentlyFailsWithServerError` |
 | 2 | **No idempotency**: processing the same order twice sells every product twice. | `OrderProcessingUserScenarioTests` |
 | 3 | An out-of-stock **expirable product that has not expired** still gets an *expiration* notification, which is misleading. It should probably be an out-of-stock or delay message. | `ProductService.HandleExpiredProduct` |
-| 4 | The "sell" branch inside `HandleExpiredProduct` can't be reached through the API. The controller has already made the same check, so only a direct service call reaches it. | `ProductService` |
+| 4 | The "sell" branch inside `HandleExpiredProduct` can't be reached through the API. `ProcessOrderUseCase` has already made the same check, so only a direct service call reaches it. | `ProductService` |
 | 5 | An expirable product with **no expiry date** and no stock crashes (`ExpiryDate` is cast without a null check). | `ProductService.HandleExpiredProduct` |
-| 6 | The seasonal and expirable rules **mix two time precisions**. The controller compares dates (`Now.Date`) and the handlers compare date and time (`Now`). Around midnight and on boundary days the two can disagree. | `OrdersController`, `ProductService` |
-| 7 | A seasonal product **on its first or last day** is never sold, even with stock. It gets a delay notification, or an out-of-stock notification near the end. | `OrdersController` |
+| 6 | The seasonal and expirable rules **mix two time precisions**. `ProcessOrderUseCase` compares dates (`Now.Date`) and the handlers compare date and time (`Now`). Around midnight and on boundary days the two can disagree. | `ProcessOrderUseCase`, `ProductService` |
+| 7 | A seasonal product **on its first or last day** is never sold, even with stock. It gets a delay notification, or an out-of-stock notification near the end. | `ProcessOrderUseCase` |
 | 8 | A NORMAL product's `LeadTime` isn't reduced or changed. The delay message just repeats it. | `ProductService.NotifyDelay` |
-| 9 | Product types are **magic strings**, and the type check silently ignores typos. | `Product.Type` |
+| 9 | ~~Product types are magic strings.~~ Now an enum, but an unrecognised stored value still silently becomes `Unknown` and is ignored. | `ProductTypeConverter` |
 | 10 | Time comes from `DateTime.Now` directly, so boundary behaviour (quirks 6 and 7) can't be tested until a clock abstraction exists. | everywhere |
 
 ## 7. Decision cheat sheet
@@ -123,4 +123,4 @@ for each product in order:
 
 ## 8. Where each rule lives today and where it should go
 
-Today the rules are split across `OrdersController` (the "can I sell it?" check) and `ProductService` (the notification cases). The target design in [`agent.md`](agent.md) puts each type's rule in one policy object (`NormalProductPolicy`, `SeasonalProductPolicy`, `ExpirableProductPolicy`) behind a use case, with the clock and notifications as ports. This document's tables are the acceptance criteria for that refactor: every row should keep a passing test.
+Today the rules are split across `ProcessOrderUseCase` (the "can I sell it?" check) and `ProductService` (the notification cases). The target design in [`agent.md`](agent.md) puts each type's rule in one policy object (`NormalProductPolicy`, `SeasonalProductPolicy`, `ExpirableProductPolicy`) behind a use case, with the clock and notifications as ports. This document's tables are the acceptance criteria for that refactor: every row should keep a passing test.
