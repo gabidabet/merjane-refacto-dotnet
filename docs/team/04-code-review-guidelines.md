@@ -39,7 +39,7 @@ Reviews exist to protect users and spread knowledge, not to prove cleverness. Be
 
 ### 1. Correctness and business rules
 - Does it match the spec ([02](02-business-logic.md))? Check boundaries: stock 0, first/last day of a season, expiry day, lead time 0.
-- Is any rule changed without a test written first, a `BR-xx` entry and an updated `BUSINESS_LOGIC.md`?
+- Is any rule changed without a test written first, a `BR-xx` entry and an updated `02-business-logic.md`?
 - Null handling honest at the boundary; no new `!` or unchecked casts.
 - Dates compared by day, not timestamp.
 

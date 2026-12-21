@@ -1,0 +1,6 @@
+#!/bin/sh
+# Pre-commit: refuse commits that do not respect .editorconfig (same check as CI).
+dotnet format Refacto.DotNet.Controllers.sln --no-restore --verify-no-changes --severity info || {
+  echo "Formatting check failed. Run: dotnet format Refacto.DotNet.Controllers.sln --severity info" >&2
+  exit 1
+}

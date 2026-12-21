@@ -1,6 +1,6 @@
 # 02 - Business logic
 
-A team-level summary. The detailed, test-pinned rules are in [`BUSINESS_LOGIC.md`](../../BUSINESS_LOGIC.md); the functional spec (French, source of truth) is [`docs/cahier-des-charges.md`](../cahier-des-charges.md). If they disagree, the spec wins and the discrepancy gets a `BR-xx` entry.
+A team-level summary. The test-pinned rules live in `Refacto.Dotnet.Controllers.Tests`; the functional spec (French, source of truth) is [`docs/cahier-des-charges.md`](../cahier-des-charges.md). If they disagree, the spec wins and the discrepancy gets a `BR-xx` entry.
 
 ## 1. What the business needs
 
@@ -47,7 +47,7 @@ EXPIRABLE  stock > 0 and expiry >= today      -> sell        (expiry day still v
 other      ignored
 ```
 
-Every line is pinned by a test. Changing a rule means changing the test first, and updating `BUSINESS_LOGIC.md`.
+Every line is pinned by a test. Changing a rule means changing the test first, and updating this file.
 
 ## 5. How business rules change here
 
@@ -56,7 +56,7 @@ We treat any gap between the spec and the app as a tracked business defect, not 
 1. Log it in [`business-release.md`](../../business-release.md) with the next id (`BR-06`...): spec quote, what was observed, the new rule.
 2. Write the test that states the rule; watch it fail.
 3. Fix it in **its own commit**, title starting with the id. Find it later with `git log --grep "BR-06"`.
-4. Update `BUSINESS_LOGIC.md` if a rule table changed.
+4. Update this file if a rule table changed.
 
 Anything the spec leaves open (section 6, items 5-8) is a **product decision**, not an engineering one. Ask the EM, who confirms with the business owner. Never settle it by picking whichever is easier to code.
 
@@ -81,4 +81,4 @@ Also open: `NotificationService` is a no-op stub (the delivery channel is not bu
 |---|---|
 | Spec and rule decisions | Engineering manager, with the business owner |
 | Rule implementation and tests | Whoever holds the ticket, reviewed per [04](04-code-review-guidelines.md) |
-| `BUSINESS_LOGIC.md` and `business-release.md` accuracy | The author of the change that touched a rule |
+| This file and `business-release.md` accuracy | The author of the change that touched a rule |

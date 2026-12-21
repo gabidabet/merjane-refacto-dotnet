@@ -61,7 +61,7 @@ Read next: [`agent.md`](../../agent.md) and the [ADRs](../decisions/README.md) (
 - **Naming**: intention-revealing names, no one-letter variables (a loop `i` and `_` discards are fine), file name = class name, tests named `Method_Scenario_ExpectedResult`.
 - **Comments explain why**, never what.
 - **Small, boring code**: guard clauses, short methods, no dead code.
-- Style is in [`.editorconfig`](../../.editorconfig) and enforced by `dotnet format` in CI. Let the formatter fix it; do not argue about it in review.
+- Style is in [`.editorconfig`](../../.editorconfig). It is enforced twice: a git pre-commit hook in `.githooks/` runs `dotnet format --verify-no-changes` (installed automatically by your first `dotnet build`), and CI fails on any diff. Let the formatter fix it; do not argue about it in review.
 - **Frozen files:** anything carrying `// WARN: Should not be changed during the exercise` must stay byte-for-byte unchanged ([ADR 0004](../decisions/0004-frozen-files-moved-not-edited.md)).
 - Package versions live only in `Directory.Packages.props` (central package management).
 - EF work follows [`docs/ef-core.md`](../ef-core.md): no `DbContext` outside the adapter, never mock `DbSet`, unique InMemory DB name per test.

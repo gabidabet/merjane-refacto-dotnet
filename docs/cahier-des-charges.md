@@ -1,7 +1,7 @@
 # Cahier des charges (Merjane)
 
 This is the functional specification the application must follow. It is the source of truth: when the code and this
-file disagree, the code is wrong. `BUSINESS_LOGIC.md` describes how the code implements it.
+file disagree, the code is wrong. `docs/team/02-business-logic.md` describes how the code implements it.
 
 ---
 

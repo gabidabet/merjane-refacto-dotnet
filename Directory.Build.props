@@ -7,4 +7,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!-- Install the repository git hooks the first time a developer builds: nothing to remember. -->
+  <Target Name="InstallGitHooks" BeforeTargets="CoreCompile" Condition="Exists('$(MSBuildThisFileDirectory).git') And '$(CI)' != 'true'">
+    <Exec Command="git config core.hooksPath .githooks" WorkingDirectory="$(MSBuildThisFileDirectory)" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low" />
+  </Target>
+
 </Project>
