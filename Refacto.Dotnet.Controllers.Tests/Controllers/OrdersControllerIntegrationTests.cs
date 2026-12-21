@@ -1,11 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Refacto.DotNet.Controllers;
-using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Data.Entities;
+using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Services.Contracts;
+using Refacto.DotNet.Controllers;
 
 namespace Refacto.Dotnet.Controllers.Tests.Controllers
 {
@@ -37,7 +37,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
                     {
                         _ = options.UseInMemoryDatabase($"InMemoryDbForTesting-{GetType()}");
                     });
-                    _ = services.AddScoped((_sp) => _mockNotificationService.Object);
+                    _ = services.AddScoped(serviceProvider => _mockNotificationService.Object);
 
 
                     ServiceProvider sp = services.BuildServiceProvider();
@@ -46,8 +46,8 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             IServiceScope scope = _factory.Services.CreateScope();
             _context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            _context.Database.EnsureDeleted();
-            _context.Database.EnsureCreated();
+            _ = _context.Database.EnsureDeleted();
+            _ = _context.Database.EnsureCreated();
         }
 
         [Fact]
@@ -70,21 +70,18 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             Assert.Equal(resultOrder.Id, order.Id);
         }
 
-        private static Order CreateOrder(HashSet<Product> products)
-        {
-            return new Order { Items = products };
-        }
+        private static Order CreateOrder(HashSet<Product> products) => new() { Items = products };
 
         private static List<Product> CreateProducts()
         {
             return new List<Product>
             {
-                new Product { LeadTime = 15, Available = 30, Type = ProductType.Normal, Name = "USB Cable" },
-                new Product { LeadTime = 10, Available = 0, Type = ProductType.Normal, Name = "USB Dongle" },
-                new Product { LeadTime = 15, Available = 30, Type = ProductType.Expirable, Name = "Butter", ExpiryDate = DateTime.Now.AddDays(26) },
-                new Product { LeadTime = 90, Available = 6, Type = ProductType.Expirable, Name = "Milk", ExpiryDate = DateTime.Now.AddDays(-2) },
-                new Product { LeadTime = 15, Available = 30, Type = ProductType.Seasonal, Name = "Watermelon", SeasonStartDate = DateTime.Now.AddDays(-2), SeasonEndDate = DateTime.Now.AddDays(58) },
-                new Product { LeadTime = 15, Available = 30, Type = ProductType.Seasonal, Name = "Grapes", SeasonStartDate = DateTime.Now.AddDays(180), SeasonEndDate = DateTime.Now.AddDays(240) }
+                new() { LeadTime = 15, Available = 30, Type = ProductType.Normal, Name = "USB Cable" },
+                new() { LeadTime = 10, Available = 0, Type = ProductType.Normal, Name = "USB Dongle" },
+                new() { LeadTime = 15, Available = 30, Type = ProductType.Expirable, Name = "Butter", ExpiryDate = DateTime.Now.AddDays(26) },
+                new() { LeadTime = 90, Available = 6, Type = ProductType.Expirable, Name = "Milk", ExpiryDate = DateTime.Now.AddDays(-2) },
+                new() { LeadTime = 15, Available = 30, Type = ProductType.Seasonal, Name = "Watermelon", SeasonStartDate = DateTime.Now.AddDays(-2), SeasonEndDate = DateTime.Now.AddDays(58) },
+                new() { LeadTime = 15, Available = 30, Type = ProductType.Seasonal, Name = "Grapes", SeasonStartDate = DateTime.Now.AddDays(180), SeasonEndDate = DateTime.Now.AddDays(240) }
             };
         }
     }

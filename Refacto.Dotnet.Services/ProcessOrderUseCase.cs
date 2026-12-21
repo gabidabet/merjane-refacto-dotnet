@@ -53,17 +53,13 @@ namespace Refacto.Dotnet.Services
         /// <summary>Returns true when the product can be sold; otherwise the customer is notified as its type requires.</summary>
         private bool TryProcess(Product product)
         {
-            switch (product.Type)
+            return product.Type switch
             {
-                case ProductType.Normal:
-                    return ProcessNormal(product);
-                case ProductType.Seasonal:
-                    return ProcessSeasonal(product);
-                case ProductType.Expirable:
-                    return ProcessExpirable(product);
-                default:
-                    return false;
-            }
+                ProductType.Normal => ProcessNormal(product),
+                ProductType.Seasonal => ProcessSeasonal(product),
+                ProductType.Expirable => ProcessExpirable(product),
+                _ => false,
+            };
         }
 
         private bool ProcessNormal(Product product)

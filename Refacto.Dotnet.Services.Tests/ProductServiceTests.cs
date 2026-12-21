@@ -1,6 +1,6 @@
 using Moq;
-using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Data.Contracts;
+using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services.Contracts;
 
 namespace Refacto.Dotnet.Services.Tests
@@ -27,7 +27,8 @@ namespace Refacto.Dotnet.Services.Tests
         public void NotifyDelay_PersistsLeadTimeAndSendsDelayNotification()
         {
             // Arrange
-            Product product = new Product { Name = "RJ45 Cable", Type = ProductType.Normal, LeadTime = 3, Available = 0 };
+            Product product = new()
+            { Name = "RJ45 Cable", Type = ProductType.Normal, LeadTime = 3, Available = 0 };
 
             // Act
             _sut.NotifyDelay(15, product);
@@ -62,10 +63,14 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleSeasonalProduct_WhenRestockWouldArriveAfterSeasonEnd_NotifiesOutOfStockAndKeepsStock()
         {
             // Arrange: now + 30 days > season end (in 10 days)
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Watermelon", Type = ProductType.Seasonal, LeadTime = 30, Available = 5,
-                SeasonStartDate = DateTime.Now.AddDays(-20), SeasonEndDate = DateTime.Now.AddDays(10)
+                Name = "Watermelon",
+                Type = ProductType.Seasonal,
+                LeadTime = 30,
+                Available = 5,
+                SeasonStartDate = DateTime.Now.AddDays(-20),
+                SeasonEndDate = DateTime.Now.AddDays(10)
             };
 
             // Act
@@ -82,10 +87,14 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleSeasonalProduct_WhenSeasonNotStartedYet_NotifiesOutOfStockAndKeepsStock()
         {
             // Arrange: season starts in 30 days, ends in 90, restock lead time is short
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Grapes", Type = ProductType.Seasonal, LeadTime = 5, Available = 7,
-                SeasonStartDate = DateTime.Now.AddDays(30), SeasonEndDate = DateTime.Now.AddDays(90)
+                Name = "Grapes",
+                Type = ProductType.Seasonal,
+                LeadTime = 5,
+                Available = 7,
+                SeasonStartDate = DateTime.Now.AddDays(30),
+                SeasonEndDate = DateTime.Now.AddDays(90)
             };
 
             // Act
@@ -102,10 +111,14 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleSeasonalProduct_OnLastDayOfSeasonWithNoLeadTime_NotifiesDelayNotUnavailable()
         {
             // Arrange: the restock lands today, and today is still part of the season: it does not "exceed" the season
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Peach", Type = ProductType.Seasonal, LeadTime = 0, Available = 0,
-                SeasonStartDate = DateTime.Today.AddDays(-30), SeasonEndDate = DateTime.Today
+                Name = "Peach",
+                Type = ProductType.Seasonal,
+                LeadTime = 0,
+                Available = 0,
+                SeasonStartDate = DateTime.Today.AddDays(-30),
+                SeasonEndDate = DateTime.Today
             };
 
             // Act
@@ -120,10 +133,14 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleSeasonalProduct_WhenInSeasonAndRestockFitsInSeason_NotifiesDelay()
         {
             // Arrange: in season, plenty of time left, but no stock was available
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Strawberry", Type = ProductType.Seasonal, LeadTime = 5, Available = 0,
-                SeasonStartDate = DateTime.Now.AddDays(-10), SeasonEndDate = DateTime.Now.AddDays(60)
+                Name = "Strawberry",
+                Type = ProductType.Seasonal,
+                LeadTime = 5,
+                Available = 0,
+                SeasonStartDate = DateTime.Now.AddDays(-10),
+                SeasonEndDate = DateTime.Now.AddDays(60)
             };
 
             // Act
@@ -141,9 +158,12 @@ namespace Refacto.Dotnet.Services.Tests
         {
             // Arrange
             DateTime expiry = DateTime.Now.AddDays(-2);
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Milk", Type = ProductType.Expirable, Available = 6, ExpiryDate = expiry
+                Name = "Milk",
+                Type = ProductType.Expirable,
+                Available = 6,
+                ExpiryDate = expiry
             };
 
             // Act
@@ -160,9 +180,13 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleExpiredProduct_WhenOutOfStockButNotExpired_NotifiesDelayLikeANormalProduct()
         {
             // Arrange: spec: sold normally as long as not expired; not expired, so it is simply out of stock
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Yogurt", Type = ProductType.Expirable, Available = 0, LeadTime = 4, ExpiryDate = DateTime.Now.AddDays(10)
+                Name = "Yogurt",
+                Type = ProductType.Expirable,
+                Available = 0,
+                LeadTime = 4,
+                ExpiryDate = DateTime.Now.AddDays(10)
             };
 
             // Act
@@ -177,9 +201,13 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleExpiredProduct_WhenOutOfStockNotExpiredAndNoLeadTime_DoesNothing()
         {
             // Arrange: same as a NORMAL product without lead time
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Cream", Type = ProductType.Expirable, Available = 0, LeadTime = 0, ExpiryDate = DateTime.Now.AddDays(10)
+                Name = "Cream",
+                Type = ProductType.Expirable,
+                Available = 0,
+                LeadTime = 0,
+                ExpiryDate = DateTime.Now.AddDays(10)
             };
 
             // Act
@@ -193,9 +221,13 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleExpiredProduct_WhenExpiringToday_IsNotConsideredExpired()
         {
             // Arrange: only a PASSED expiry date makes the product unavailable
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Eggs", Type = ProductType.Expirable, Available = 0, LeadTime = 2, ExpiryDate = DateTime.Today
+                Name = "Eggs",
+                Type = ProductType.Expirable,
+                Available = 0,
+                LeadTime = 2,
+                ExpiryDate = DateTime.Today
             };
 
             // Act
@@ -210,9 +242,13 @@ namespace Refacto.Dotnet.Services.Tests
         public void HandleExpiredProduct_WhenOutOfStockWithoutExpiryDate_DoesNotCrash()
         {
             // Arrange: no expiry date means it cannot have expired
-            Product product = new Product
+            Product product = new()
             {
-                Name = "Honey", Type = ProductType.Expirable, Available = 0, LeadTime = 6, ExpiryDate = null
+                Name = "Honey",
+                Type = ProductType.Expirable,
+                Available = 0,
+                LeadTime = 6,
+                ExpiryDate = null
             };
 
             // Act

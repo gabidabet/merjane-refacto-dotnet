@@ -4,11 +4,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Refacto.DotNet.Controllers;
-using Refacto.Dotnet.Data.Memory;
-using Refacto.DotNet.Controllers.Dtos.Product;
 using Refacto.Dotnet.Data.Entities;
+using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Services.Contracts;
+using Refacto.DotNet.Controllers;
+using Refacto.DotNet.Controllers.Dtos.Product;
 
 namespace Refacto.Dotnet.Controllers.Tests.Controllers
 {
@@ -49,6 +49,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             _scope.Dispose();
             _client.Dispose();
             _factory.Dispose();
+            GC.SuppressFinalize(this);
         }
 
         // ---------- response ----------
@@ -65,7 +66,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Assert
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
             ProcessOrderResponse? body = await response.Content.ReadFromJsonAsync<ProcessOrderResponse>();
-            Assert.Equal(order.Id, body!.id);
+            Assert.Equal(order.Id, body!.Id);
         }
 
         [Fact]
@@ -150,8 +151,12 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Watermelon", Type = ProductType.Seasonal, Available = 30, LeadTime = 15,
-                SeasonStartDate = DateTime.Now.AddDays(-2), SeasonEndDate = DateTime.Now.AddDays(58)
+                Name = "Watermelon",
+                Type = ProductType.Seasonal,
+                Available = 30,
+                LeadTime = 15,
+                SeasonStartDate = DateTime.Now.AddDays(-2),
+                SeasonEndDate = DateTime.Now.AddDays(58)
             });
 
             // Act
@@ -168,8 +173,12 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Grapes", Type = ProductType.Seasonal, Available = 30, LeadTime = 15,
-                SeasonStartDate = DateTime.Now.AddDays(180), SeasonEndDate = DateTime.Now.AddDays(240)
+                Name = "Grapes",
+                Type = ProductType.Seasonal,
+                Available = 30,
+                LeadTime = 15,
+                SeasonStartDate = DateTime.Now.AddDays(180),
+                SeasonEndDate = DateTime.Now.AddDays(240)
             });
 
             // Act
@@ -187,8 +196,12 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange: the season ended 5 days ago, stock is still recorded
             Order order = await PersistOrder(new Product
             {
-                Name = "Cherries", Type = ProductType.Seasonal, Available = 4, LeadTime = 30,
-                SeasonStartDate = DateTime.Now.AddDays(-60), SeasonEndDate = DateTime.Now.AddDays(-5)
+                Name = "Cherries",
+                Type = ProductType.Seasonal,
+                Available = 4,
+                LeadTime = 30,
+                SeasonStartDate = DateTime.Now.AddDays(-60),
+                SeasonEndDate = DateTime.Now.AddDays(-5)
             });
 
             // Act
@@ -206,8 +219,12 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Strawberry", Type = ProductType.Seasonal, Available = 0, LeadTime = 5,
-                SeasonStartDate = DateTime.Now.AddDays(-10), SeasonEndDate = DateTime.Now.AddDays(60)
+                Name = "Strawberry",
+                Type = ProductType.Seasonal,
+                Available = 0,
+                LeadTime = 5,
+                SeasonStartDate = DateTime.Now.AddDays(-10),
+                SeasonEndDate = DateTime.Now.AddDays(60)
             });
 
             // Act
@@ -226,7 +243,11 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Butter", Type = ProductType.Expirable, Available = 30, LeadTime = 15, ExpiryDate = DateTime.Now.AddDays(26)
+                Name = "Butter",
+                Type = ProductType.Expirable,
+                Available = 30,
+                LeadTime = 15,
+                ExpiryDate = DateTime.Now.AddDays(26)
             });
 
             // Act
@@ -244,7 +265,11 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             DateTime expiry = DateTime.Now.AddDays(-2);
             Order order = await PersistOrder(new Product
             {
-                Name = "Milk", Type = ProductType.Expirable, Available = 6, LeadTime = 90, ExpiryDate = expiry
+                Name = "Milk",
+                Type = ProductType.Expirable,
+                Available = 6,
+                LeadTime = 90,
+                ExpiryDate = expiry
             });
 
             // Act

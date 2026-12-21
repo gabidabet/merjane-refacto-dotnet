@@ -16,7 +16,10 @@ namespace Refacto.Dotnet.E2E.Tests
 
         private readonly HttpClient _client;
 
-        public PerfTests(E2EApi api) => _client = api.Client;
+        public PerfTests(E2EApi api)
+        {
+            _client = api.Client;
+        }
 
         [Fact]
         public async Task ProcessOrder_200SequentialCalls_StaysUnderTheP95Budget()

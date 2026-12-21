@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
-using Refacto.DotNet.Controllers.Dtos.Product;
 using Refacto.Dotnet.Services.Contracts;
+using Refacto.DotNet.Controllers.Dtos.Product;
 
 namespace Refacto.DotNet.Controllers.Controllers
 {
@@ -17,9 +17,6 @@ namespace Refacto.DotNet.Controllers.Controllers
 
         [HttpPost("{orderId}/processOrder")]
         [ProducesResponseType(200)]
-        public ActionResult<ProcessOrderResponse> ProcessOrder(long orderId)
-        {
-            return new ProcessOrderResponse(_processOrder.Execute(orderId));
-        }
+        public ActionResult<ProcessOrderResponse> ProcessOrder(long orderId) => new ProcessOrderResponse(_processOrder.Execute(orderId));
     }
 }

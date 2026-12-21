@@ -92,8 +92,10 @@ namespace Refacto.Dotnet.Services.Tests
             // Arrange
             Product product = GivenOrderWith(new Product
             {
-                Type = ProductType.Seasonal, Available = 3,
-                SeasonStartDate = DateTime.Now.AddDays(-2), SeasonEndDate = DateTime.Now.AddDays(10)
+                Type = ProductType.Seasonal,
+                Available = 3,
+                SeasonStartDate = DateTime.Now.AddDays(-2),
+                SeasonEndDate = DateTime.Now.AddDays(10)
             });
 
             // Act
@@ -111,8 +113,10 @@ namespace Refacto.Dotnet.Services.Tests
             // Arrange: spec: seasonal products are only available during certain periods; the boundary days belong to the season
             Product product = GivenOrderWith(new Product
             {
-                Type = ProductType.Seasonal, Available = 3,
-                SeasonStartDate = DateTime.Today.AddDays(startOffsetDays), SeasonEndDate = DateTime.Today.AddDays(endOffsetDays)
+                Type = ProductType.Seasonal,
+                Available = 3,
+                SeasonStartDate = DateTime.Today.AddDays(startOffsetDays),
+                SeasonEndDate = DateTime.Today.AddDays(endOffsetDays)
             });
 
             // Act
@@ -129,8 +133,10 @@ namespace Refacto.Dotnet.Services.Tests
             // Arrange
             Product product = GivenOrderWith(new Product
             {
-                Type = ProductType.Seasonal, Available = 3,
-                SeasonStartDate = DateTime.Now.AddDays(30), SeasonEndDate = DateTime.Now.AddDays(60)
+                Type = ProductType.Seasonal,
+                Available = 3,
+                SeasonStartDate = DateTime.Now.AddDays(30),
+                SeasonEndDate = DateTime.Now.AddDays(60)
             });
 
             // Act

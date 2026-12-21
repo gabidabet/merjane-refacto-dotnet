@@ -1,8 +1,8 @@
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Data.Contracts;
+using Refacto.Dotnet.Data.Entities;
 
 namespace Refacto.Dotnet.Data.Memory
 {

@@ -8,7 +8,10 @@ namespace Refacto.Dotnet.E2E.Tests
     {
         private readonly HttpClient _client;
 
-        public SmokeTests(E2EApi api) => _client = api.Client;
+        public SmokeTests(E2EApi api)
+        {
+            _client = api.Client;
+        }
 
         [Fact]
         public async Task ProcessOrder_ForAKnownOrder_Returns200WithItsId()

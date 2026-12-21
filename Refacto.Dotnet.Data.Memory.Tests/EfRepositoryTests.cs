@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
-using Refacto.Dotnet.Data.Memory;
-using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Data.Contracts;
+using Refacto.Dotnet.Data.Entities;
+using Refacto.Dotnet.Data.Memory;
 
 namespace Refacto.Dotnet.Data.Memory.Tests
 {
@@ -23,7 +23,11 @@ namespace Refacto.Dotnet.Data.Memory.Tests
             _products = new EfProductRepository(_context, NullLogger<EfProductRepository>.Instance);
         }
 
-        public void Dispose() => _context.Dispose();
+        public void Dispose()
+        {
+            _context.Dispose();
+            GC.SuppressFinalize(this);
+        }
 
         [Theory]
         [InlineData(ProductType.Normal, "NORMAL")]

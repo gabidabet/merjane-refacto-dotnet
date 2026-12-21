@@ -1,15 +1,15 @@
 using OpenTelemetry.Logs;
 using OpenTelemetry.Resources;
-using Refacto.DotNet.Controllers.Middleware;
 using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Services;
+using Refacto.DotNet.Controllers.Middleware;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Logs go through OpenTelemetry: written to the console and, when OTEL_EXPORTER_OTLP_ENDPOINT is set, exported over OTLP.
 builder.Logging.AddOpenTelemetry(options =>
 {
-    options.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("Refacto.DotNet.Controllers"));
+    _ = options.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("Refacto.DotNet.Controllers"));
     options.IncludeFormattedMessage = true;
     options.IncludeScopes = true;
     _ = options.AddConsoleExporter();

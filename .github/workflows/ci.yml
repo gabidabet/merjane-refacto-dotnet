@@ -18,6 +18,9 @@ jobs:
       - name: Restore
         run: dotnet restore Refacto.DotNet.Controllers.sln
 
+      - name: Check formatting and style
+        run: dotnet format Refacto.DotNet.Controllers.sln --no-restore --verify-no-changes --severity info
+
       - name: Build
         run: dotnet build Refacto.DotNet.Controllers.sln --no-restore --configuration Release
 

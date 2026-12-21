@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Refacto.Dotnet.Data.Entities;
 
 namespace Refacto.Dotnet.Data.Memory
