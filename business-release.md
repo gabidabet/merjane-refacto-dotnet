@@ -11,6 +11,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 | BR-01 | EXPIRABLE | Not sold on its expiry day | Fixed |
 | BR-02 | SEASONAL | First and last day of the season not sellable | Fixed |
 | BR-03 | EXPIRABLE | "Expired" message sent for a product that has not expired | Fixed |
+| BR-04 | SEASONAL, EXPIRABLE | Stock erased when a product is "considered unavailable" | Fixed |
 
 ## Entries
 
@@ -37,4 +38,12 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 - **Business rule now:** expiration is announced only when the expiry date has passed. Otherwise an out-of-stock expirable product behaves as a NORMAL one: a delay notification when `LeadTime > 0`, nothing when it is 0. No expiry date means it cannot have expired.
 - **Tests (written first, failed):** `ProductServiceTests.HandleExpiredProduct_WhenOutOfStockButNotExpired_NotifiesDelayLikeANormalProduct`, `..._WhenOutOfStockNotExpiredAndNoLeadTime_DoesNothing`, `..._WhenExpiringToday_IsNotConsideredExpired`, `..._WhenOutOfStockWithoutExpiryDate_DoesNotCrash`, and the scenario `ExpirableProductGoesOutOfStock_CustomerIsToldTheDelayNotThatItExpiredOnTheFollowingOrder`.
 - **Change:** `ProductService.HandleExpiredProduct`. The old "sell" branch is removed: `ProcessOrderUseCase` already decides when to sell, and the test that pinned that unreachable branch was deleted with it.
+
+### BR-04 - A product that is "considered unavailable" keeps its recorded stock
+
+- **Spec:** "le produit est considéré comme non disponible" (seasonal) and "ne sont plus disponibles" (expirable). The spec only says the customer is told; it never says the stock is deleted.
+- **Spotted:** when a seasonal product could not be restocked within the season, or an expirable product had expired, `Available` was set to 0 and saved. The real quantity was lost, so a corrected date, a new season or a stock count could not bring it back.
+- **Business rule now:** unavailability is announced by notification only. `Available` is only ever decreased by a sale.
+- **Tests (written first, failed):** `ProductServiceTests` (`..._NotifiesOutOfStockAndKeepsStock`, `..._NotifiesExpirationAndKeepsStock`), `ProcessOrderBehaviourTests` (seasonal after season end, expirable expired) and the mixed-basket scenario.
+- **Change:** `ProductService.HandleSeasonalProduct` and `HandleExpiredProduct` no longer set `Available = 0` or save.
 

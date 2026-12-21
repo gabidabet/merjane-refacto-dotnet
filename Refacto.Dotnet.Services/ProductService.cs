@@ -27,14 +27,12 @@ namespace Refacto.Dotnet.Services
             DateTime today = DateTime.Today;
             if (today.AddDays(p.LeadTime) > p.SeasonEndDate?.Date)
             {
+                // Unavailable: the restock would come after the season. Only the customer is told.
                 _ns.SendOutOfStockNotification(p.Name);
-                p.Available = 0;
-                _products.Save(p);
             }
             else if (p.SeasonStartDate?.Date > today)
             {
                 _ns.SendOutOfStockNotification(p.Name);
-                _products.Save(p);
             }
             else
             {
@@ -47,8 +45,6 @@ namespace Refacto.Dotnet.Services
             if (p.ExpiryDate is DateTime expiry && expiry.Date < DateTime.Today)
             {
                 _ns.SendExpirationNotification(p.Name, expiry);
-                p.Available = 0;
-                _products.Save(p);
             }
             else if (p.LeadTime > 0)
             {

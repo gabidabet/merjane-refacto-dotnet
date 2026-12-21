@@ -31,7 +31,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             Assert.Equal(29, Reload("USB Cable").Available);
             Assert.Equal(0, Reload("USB Dongle").Available);
             Assert.Equal(29, Reload("Butter").Available);
-            Assert.Equal(0, Reload("Milk").Available);
+            Assert.Equal(6, Reload("Milk").Available);
             Assert.Equal(29, Reload("Watermelon").Available);
             Assert.Equal(30, Reload("Grapes").Available);
 

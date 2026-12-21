@@ -182,7 +182,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         }
 
         [Fact]
-        public async Task ProcessOrder_SeasonalProductAfterSeasonEnd_NotifiesOutOfStockAndZeroesStock()
+        public async Task ProcessOrder_SeasonalProductAfterSeasonEnd_NotifiesOutOfStockAndKeepsStock()
         {
             // Arrange: the season ended 5 days ago, stock is still recorded
             Order order = await PersistOrder(new Product
@@ -195,7 +195,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             _ = await Post(order.Id);
 
             // Assert
-            Assert.Equal(0, Reload("Cherries").Available);
+            Assert.Equal(4, Reload("Cherries").Available);
             _notifications.Verify(n => n.SendOutOfStockNotification("Cherries"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
@@ -238,7 +238,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         }
 
         [Fact]
-        public async Task ProcessOrder_ExpirableProductExpired_NotifiesExpirationAndZeroesStock()
+        public async Task ProcessOrder_ExpirableProductExpired_NotifiesExpirationAndKeepsStock()
         {
             // Arrange
             DateTime expiry = DateTime.Now.AddDays(-2);
@@ -251,7 +251,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             _ = await Post(order.Id);
 
             // Assert
-            Assert.Equal(0, Reload("Milk").Available);
+            Assert.Equal(6, Reload("Milk").Available);
             _notifications.Verify(n => n.SendExpirationNotification("Milk", expiry), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }

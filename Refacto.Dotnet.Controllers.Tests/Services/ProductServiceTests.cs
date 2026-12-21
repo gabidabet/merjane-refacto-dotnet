@@ -49,7 +49,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
         // ---------- HandleSeasonalProduct ----------
 
         [Fact]
-        public void HandleSeasonalProduct_WhenRestockWouldArriveAfterSeasonEnd_NotifiesOutOfStockAndZeroesStock()
+        public void HandleSeasonalProduct_WhenRestockWouldArriveAfterSeasonEnd_NotifiesOutOfStockAndKeepsStock()
         {
             // Arrange: now + 30 days > season end (in 10 days)
             Product product = Persist(new Product
@@ -61,8 +61,8 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
             // Act
             _sut.HandleSeasonalProduct(product);
 
-            // Assert
-            Assert.Equal(0, Reload(product).Available);
+            // Assert: spec "considéré comme non disponible": the customer is told, the recorded stock is not rewritten
+            Assert.Equal(5, Reload(product).Available);
             _notifications.Verify(n => n.SendOutOfStockNotification("Watermelon"), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
@@ -125,7 +125,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
         // ---------- HandleExpiredProduct ----------
 
         [Fact]
-        public void HandleExpiredProduct_WhenExpired_NotifiesExpirationAndZeroesStock()
+        public void HandleExpiredProduct_WhenExpired_NotifiesExpirationAndKeepsStock()
         {
             // Arrange
             DateTime expiry = DateTime.Now.AddDays(-2);
@@ -137,8 +137,8 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
             // Act
             _sut.HandleExpiredProduct(product);
 
-            // Assert
-            Assert.Equal(0, Reload(product).Available);
+            // Assert: spec "ne sont plus disponibles": the customer is told, the recorded stock is not rewritten
+            Assert.Equal(6, Reload(product).Available);
             _notifications.Verify(n => n.SendExpirationNotification("Milk", expiry), Times.Once());
             _notifications.VerifyNoOtherCalls();
         }
