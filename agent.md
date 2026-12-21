@@ -43,10 +43,10 @@ Refacto.DotNet.Controllers/
   Services/INotificationService.cs   outbound port (frozen)
   Services/Impl/NotificationService  no-op adapter (frozen)
   Services/Impl/ProductService.cs     business rules mixed with EF persistence
-  Entities/{Order,Product}.cs        EF entities = also the domain model
   Database/Context/AppDbContext.cs   EF context (Order <-> Product many-to-many, no back-nav)
   Dtos/Product/ProcessOrderResponse  record(long id)
   Program.cs                          DI wiring, InMemory DB, `public partial class Program` for tests
+Refacto.Dotnet.Data.Entities/         Order.cs, Product.cs (entities = also the domain model)
 Refacto.Dotnet.Controllers.Tests/
   Controllers/MyControllerIntegrationTests.cs   WebApplicationFactory, mocked INotificationService, 6 products
   Services/MyUnitTests.cs                       one test on NotifyDelay only

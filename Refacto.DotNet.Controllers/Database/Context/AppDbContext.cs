@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Refacto.DotNet.Controllers.Entities;
+using Refacto.Dotnet.Data.Entities;
 
 namespace Refacto.DotNet.Controllers.Database.Context
 {

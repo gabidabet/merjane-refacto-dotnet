@@ -1,4 +1,4 @@
-﻿using Refacto.DotNet.Controllers.Entities;
+﻿using Refacto.Dotnet.Data.Entities;
 using Refacto.DotNet.Controllers.Repositories;
 
 namespace Refacto.DotNet.Controllers.Services.Impl

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Refacto.Dotnet.Data.Entities;
 using Refacto.DotNet.Controllers.Dtos.Product;
 using Refacto.DotNet.Controllers.Repositories;
 using Refacto.DotNet.Controllers.Services.Impl;
@@ -24,12 +25,12 @@ namespace Refacto.DotNet.Controllers.Controllers
         [ProducesResponseType(200)]
         public ActionResult<ProcessOrderResponse> ProcessOrder(long orderId)
         {
-            Entities.Order? order = _orders.GetWithItems(orderId);
+            Order? order = _orders.GetWithItems(orderId);
             Console.WriteLine(order);
             List<long> ids = new() { orderId };
-            ICollection<Entities.Product>? products = order.Items;
+            ICollection<Product>? products = order.Items;
 
-            foreach (Entities.Product p in products)
+            foreach (Product p in products)
             {
                 if (p.Type == "NORMAL")
                 {

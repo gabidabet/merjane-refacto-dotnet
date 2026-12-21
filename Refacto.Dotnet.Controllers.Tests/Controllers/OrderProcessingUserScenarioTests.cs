@@ -1,6 +1,6 @@
 using System.Net;
 using Moq;
-using Refacto.DotNet.Controllers.Entities;
+using Refacto.Dotnet.Data.Entities;
 
 namespace Refacto.Dotnet.Controllers.Tests.Controllers
 {

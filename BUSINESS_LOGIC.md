@@ -18,8 +18,8 @@ POST /orders/{orderId}/processOrder   ->  200 { "id": <orderId> }
 
 | Concept | Where | Notes |
 |---|---|---|
-| `Order` | `Entities/Order.cs` | `Id` and a list of `Items` (products). |
-| `Product` | `Entities/Product.cs` | See the fields below. |
+| `Order` | `Refacto.Dotnet.Data.Entities/Order.cs` | `Id` and a list of `Items` (products). |
+| `Product` | `Refacto.Dotnet.Data.Entities/Product.cs` | See the fields below. |
 | `INotificationService` | `Services/INotificationService.cs` | Outbound port used to tell the customer something. The implementation is a no-op stub. |
 
 `Product` fields:
