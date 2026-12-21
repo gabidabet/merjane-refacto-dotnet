@@ -7,13 +7,11 @@ namespace Refacto.Dotnet.Services
     internal class ProcessOrderUseCase : IProcessOrderUseCase
     {
         private readonly IOrderRepository _orders;
-        private readonly IProductRepository _products;
         private readonly IProductService _productService;
 
-        public ProcessOrderUseCase(IOrderRepository orders, IProductRepository products, IProductService productService)
+        public ProcessOrderUseCase(IOrderRepository orders, IProductService productService)
         {
             _orders = orders;
-            _products = products;
             _productService = productService;
         }
 
@@ -34,7 +32,7 @@ namespace Refacto.Dotnet.Services
             // Spec: stock is decremented at the end of the order, once every product has been handled.
             foreach (Product p in sold)
             {
-                Sell(p);
+                _productService.Sell(p);
             }
 
             return order.Id;
@@ -94,12 +92,6 @@ namespace Refacto.Dotnet.Services
 
             _productService.HandleExpiredProduct(p);
             return false;
-        }
-
-        private void Sell(Product p)
-        {
-            p.Available -= 1;
-            _products.Save(p);
         }
     }
 }

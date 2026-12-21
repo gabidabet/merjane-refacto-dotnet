@@ -1,5 +1,5 @@
-using Moq;
 using Refacto.Dotnet.Data.Contracts;
+using Moq;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services;
 using Refacto.Dotnet.Services.Contracts;
@@ -10,13 +10,12 @@ namespace Refacto.Dotnet.Services.Tests
     public class ProcessOrderUseCaseTests
     {
         private readonly Mock<IOrderRepository> _orders = new();
-        private readonly Mock<IProductRepository> _products = new();
         private readonly Mock<IProductService> _productService = new();
         private readonly IProcessOrderUseCase _sut;
 
         public ProcessOrderUseCaseTests()
         {
-            _sut = ServicesFactory.Create<IProcessOrderUseCase>(_orders, _products, productService: _productService);
+            _sut = ServicesFactory.Create<IProcessOrderUseCase>(_orders, productService: _productService);
         }
 
         private Product GivenOrderWith(Product product)
@@ -58,8 +57,7 @@ namespace Refacto.Dotnet.Services.Tests
             _ = _sut.Execute(7);
 
             // Assert
-            Assert.Equal(1, p.Available);
-            _products.Verify(r => r.Save(p), Times.Once);
+            _productService.Verify(s => s.Sell(p), Times.Once);
             _productService.VerifyNoOtherCalls();
         }
 
@@ -74,7 +72,6 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert
             _productService.Verify(s => s.NotifyDelay(4, p), Times.Once);
-            _products.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -87,7 +84,6 @@ namespace Refacto.Dotnet.Services.Tests
             _ = _sut.Execute(7);
 
             // Assert
-            _products.VerifyNoOtherCalls();
             _productService.VerifyNoOtherCalls();
         }
 
@@ -105,8 +101,7 @@ namespace Refacto.Dotnet.Services.Tests
             _ = _sut.Execute(7);
 
             // Assert
-            Assert.Equal(2, p.Available);
-            _products.Verify(r => r.Save(p), Times.Once);
+            _productService.Verify(s => s.Sell(p), Times.Once);
         }
 
         [Theory]
@@ -125,8 +120,7 @@ namespace Refacto.Dotnet.Services.Tests
             _ = _sut.Execute(7);
 
             // Assert
-            Assert.Equal(2, p.Available);
-            _products.Verify(r => r.Save(p), Times.Once);
+            _productService.Verify(s => s.Sell(p), Times.Once);
             _productService.VerifyNoOtherCalls();
         }
 
@@ -158,8 +152,7 @@ namespace Refacto.Dotnet.Services.Tests
             _ = _sut.Execute(7);
 
             // Assert
-            Assert.Equal(1, p.Available);
-            _products.Verify(r => r.Save(p), Times.Once);
+            _productService.Verify(s => s.Sell(p), Times.Once);
         }
 
         [Fact]
@@ -172,8 +165,7 @@ namespace Refacto.Dotnet.Services.Tests
             _ = _sut.Execute(7);
 
             // Assert
-            Assert.Equal(1, p.Available);
-            _products.Verify(r => r.Save(p), Times.Once);
+            _productService.Verify(s => s.Sell(p), Times.Once);
             _productService.VerifyNoOtherCalls();
         }
 
@@ -184,16 +176,15 @@ namespace Refacto.Dotnet.Services.Tests
             Product sellable = new() { Name = "A", Type = ProductType.Normal, Available = 2 };
             Product soldOut = new() { Name = "B", Type = ProductType.Normal, Available = 0, LeadTime = 3 };
             _ = _orders.Setup(o => o.GetWithItems(7)).Returns(new Order { Id = 7, Items = new List<Product> { sellable, soldOut } });
-            int stockSeenWhileProcessingTheSecondProduct = -1;
-            _ = _productService.Setup(s => s.NotifyDelay(3, soldOut)).Callback(() => stockSeenWhileProcessingTheSecondProduct = sellable.Available);
+            List<string> calls = new();
+            _ = _productService.Setup(s => s.NotifyDelay(3, soldOut)).Callback(() => calls.Add("NotifyDelay"));
+            _ = _productService.Setup(s => s.Sell(sellable)).Callback(() => calls.Add("Sell"));
 
             // Act
             _ = _sut.Execute(7);
 
             // Assert
-            Assert.Equal(2, stockSeenWhileProcessingTheSecondProduct);
-            Assert.Equal(1, sellable.Available);
-            _products.Verify(r => r.Save(sellable), Times.Once);
+            Assert.Equal(new[] { "NotifyDelay", "Sell" }, calls);
         }
 
         [Fact]
@@ -207,7 +198,6 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert
             _productService.Verify(s => s.HandleExpiredProduct(p), Times.Once);
-            _products.VerifyNoOtherCalls();
         }
 
         [Fact]
@@ -221,7 +211,6 @@ namespace Refacto.Dotnet.Services.Tests
 
             // Assert
             Assert.Equal(5, p.Available);
-            _products.VerifyNoOtherCalls();
             _productService.VerifyNoOtherCalls();
         }
     }

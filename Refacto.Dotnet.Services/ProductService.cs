@@ -22,6 +22,12 @@ namespace Refacto.Dotnet.Services
             _ns.SendDelayNotification(leadTime, p.Name);
         }
 
+        public void Sell(Product p)
+        {
+            p.Available -= 1;
+            _products.Save(p);
+        }
+
         public void HandleSeasonalProduct(Product p)
         {
             DateTime today = DateTime.Today;

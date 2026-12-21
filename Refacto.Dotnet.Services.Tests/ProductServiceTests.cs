@@ -39,6 +39,23 @@ namespace Refacto.Dotnet.Services.Tests
             _notifications.VerifyNoOtherCalls();
         }
 
+        // ---------- Sell ----------
+
+        [Fact]
+        public void Sell_DecrementsTheStockAndPersistsIt()
+        {
+            // Arrange
+            Product product = new() { Name = "RJ45 Cable", Type = ProductType.Normal, Available = 2 };
+
+            // Act
+            _sut.Sell(product);
+
+            // Assert
+            Assert.Equal(1, product.Available);
+            _products.Verify(r => r.Save(product), Times.Once());
+            _notifications.VerifyNoOtherCalls();
+        }
+
         // ---------- HandleSeasonalProduct ----------
 
         [Fact]

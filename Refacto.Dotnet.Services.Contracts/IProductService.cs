@@ -10,5 +10,8 @@ namespace Refacto.Dotnet.Services.Contracts
         void HandleSeasonalProduct(Product p);
 
         void HandleExpiredProduct(Product p);
+
+        /// <summary>Sells one unit: decrements the available stock and persists it.</summary>
+        void Sell(Product p);
     }
 }
