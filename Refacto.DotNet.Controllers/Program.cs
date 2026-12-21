@@ -30,7 +30,8 @@ builder.Services.AddMemoryData();
 WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline.
-// First, so it wraps everything below.
+// First, so they wrap everything below: the request log is outermost to see the final status code.
+_ = app.UseMiddleware<RequestLoggingMiddleware>();
 _ = app.UseMiddleware<GlobalExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())

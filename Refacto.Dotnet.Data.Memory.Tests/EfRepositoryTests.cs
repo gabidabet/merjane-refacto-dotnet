@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Data.Contracts;
@@ -18,8 +19,8 @@ namespace Refacto.Dotnet.Data.Memory.Tests
                 .UseInMemoryDatabase($"EfRepositoryTests-{Guid.NewGuid()}")
                 .Options;
             _context = new AppDbContext(options);
-            _orders = new EfOrderRepository(_context);
-            _products = new EfProductRepository(_context);
+            _orders = new EfOrderRepository(_context, NullLogger<EfOrderRepository>.Instance);
+            _products = new EfProductRepository(_context, NullLogger<EfProductRepository>.Instance);
         }
 
         public void Dispose() => _context.Dispose();

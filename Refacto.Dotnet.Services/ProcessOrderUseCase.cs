@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services.Contracts;
@@ -20,15 +21,22 @@ namespace Refacto.Dotnet.Services
         public long Execute(long orderId)
         {
             // NOTE: an unknown order id currently ends in a NullReferenceException (HTTP 500); pinned by tests.
+            long started = Stopwatch.GetTimestamp();
             _logger.LogInformation("Processing order {OrderId}", orderId);
             Order order = _orders.GetWithItems(orderId)!;
+            _logger.LogInformation("Order {OrderId} loaded with {ItemCount} products", order.Id, order.Items.Count);
 
             List<Product> sold = new();
             foreach (Product p in order.Items)
             {
                 if (TryProcess(p))
                 {
+                    _logger.LogInformation("Product {ProductId} ({ProductName}, {ProductType}) is sellable (stock {Stock})", p.Id, p.Name, p.Type, p.Available);
                     sold.Add(p);
+                }
+                else
+                {
+                    _logger.LogInformation("Product {ProductId} ({ProductName}, {ProductType}) of order {OrderId} cannot be sold (stock {Stock})", p.Id, p.Name, p.Type, order.Id, p.Available);
                 }
             }
 
@@ -38,7 +46,7 @@ namespace Refacto.Dotnet.Services
                 _productService.Sell(p);
             }
 
-            _logger.LogInformation("Processed order {OrderId}: {SoldCount} of {ItemCount} products sold", order.Id, sold.Count, order.Items.Count);
+            _logger.LogInformation("Processed order {OrderId}: {SoldCount} of {ItemCount} products sold in {ElapsedMs} ms", order.Id, sold.Count, order.Items.Count, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
             return order.Id;
         }
 
