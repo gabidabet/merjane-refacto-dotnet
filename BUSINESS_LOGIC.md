@@ -20,7 +20,7 @@ POST /orders/{orderId}/processOrder   ->  200 { "id": <orderId> }
 |---|---|---|
 | `Order` | `Refacto.Dotnet.Data.Entities/Order.cs` | `Id` and a list of `Items` (products). |
 | `Product` | `Refacto.Dotnet.Data.Entities/Product.cs` | See the fields below. |
-| `INotificationService` | `Services/INotificationService.cs` | Outbound port used to tell the customer something. The implementation is a no-op stub. |
+| `INotificationService` | `Refacto.Dotnet.Services.Contracts/INotificationService.cs` | Outbound port used to tell the customer something. The implementation is a no-op stub. |
 
 `Product` fields:
 

@@ -13,8 +13,9 @@ Your job is to improve the code without changing its observable behaviour. Focus
 
 - Ignore DB migrations (there are none; EF InMemory is used).
 - **Do NOT modify** files carrying `// WARN: Should not be changed during the exercise`:
-  - `Services/INotificationService.cs`
-  - `Services/Impl/NotificationService.cs`
+  - `Refacto.Dotnet.Services.Contracts/INotificationService.cs`
+  - `Refacto.Dotnet.Services/NotificationService.cs`
+  (both were moved unchanged from the web project, see `youness-notes.md`)
   - `Tests/Controllers/SequentialCollectionDefinition.cs`
 - Run tests with `dotnet test` (from the repo root).
 - Integration tests must stay sequential (`[Collection("Sequential")]`).
@@ -40,11 +41,10 @@ Notifications go through `INotificationService` (a port; the shipped adapter `No
 ```
 Refacto.DotNet.Controllers/
   Controllers/MyController.cs        class OrdersController (file name != class name)
-  Services/INotificationService.cs   outbound port (frozen)
-  Services/Impl/NotificationService  no-op adapter (frozen)
-  Services/Impl/ProductService.cs     business rules mixed with EF persistence
   Dtos/Product/ProcessOrderResponse  record(long id)
   Program.cs                          DI wiring, InMemory DB, `public partial class Program` for tests
+Refacto.Dotnet.Services.Contracts/    IProductService, INotificationService (frozen)
+Refacto.Dotnet.Services/              ProductService (rules + persistence call), NotificationService (no-op adapter, frozen)
 Refacto.Dotnet.Data.Entities/         Order.cs, Product.cs (entities = also the domain model)
 Refacto.Dotnet.Data.Contracts/        data ports: IOrderRepository, IProductRepository (no EF reference)
 Refacto.Dotnet.Data.Memory/           EF adapters on the InMemory DB: AppDbContext (Order <-> Product many-to-many, no back-nav), EfOrderRepository, EfProductRepository
@@ -56,7 +56,7 @@ Refacto.Dotnet.Controllers.Tests/
 ### Known problems (the refactoring targets)
 
 - **Controller does everything**: data access, business rules, persistence, in one 60-line method with nested ifs.
-- `ProductService` is injected as a **concrete class**; `AppDbContext` is now confined to `Refacto.Dotnet.Data.Memory` (done).
+- The controller depends on `IProductService` (done); `AppDbContext` is now confined to `Refacto.Dotnet.Data.Memory` (done).
 - `order` can be `null` → `NullReferenceException` (should be a 404). `order.Items` is nullable too.
 - `Console.WriteLine(order)` debug leftover; unused `ids` variable; unused `_mockDbSet` in tests.
 - Magic strings (`"NORMAL"`, `"SEASONAL"`, `"EXPIRABLE"`), `string?` Type, nullable dates used with `!`/casts (`(DateTime)p.ExpiryDate` can throw).
