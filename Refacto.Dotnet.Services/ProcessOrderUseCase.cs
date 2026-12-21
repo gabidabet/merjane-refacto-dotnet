@@ -1,7 +1,8 @@
 using Refacto.Dotnet.Data.Contracts;
 using Refacto.Dotnet.Data.Entities;
+using Refacto.Dotnet.Services.Contracts;
 
-namespace Refacto.DotNet.Controllers.Services.Impl
+namespace Refacto.Dotnet.Services
 {
     public class ProcessOrderUseCase : IProcessOrderUseCase
     {

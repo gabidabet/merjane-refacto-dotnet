@@ -1,6 +1,6 @@
 using Refacto.Dotnet.Data.Entities;
 
-namespace Refacto.DotNet.Controllers.Services
+namespace Refacto.Dotnet.Services.Contracts
 {
     /// <summary>Port: product stock / lead-time / expiry rules applied while processing an order.</summary>
     public interface IProductService

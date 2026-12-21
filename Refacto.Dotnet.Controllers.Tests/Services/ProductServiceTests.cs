@@ -1,11 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Moq;
-using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Data.Entities;
-using Refacto.DotNet.Controllers.Services;
-using Refacto.DotNet.Controllers.Services.Impl;
+using Refacto.Dotnet.Data.Memory;
+using Refacto.Dotnet.Services;
+using Refacto.Dotnet.Services.Contracts;
 
-namespace Refacto.DotNet.Controllers.Tests.Services
+namespace Refacto.Dotnet.Controllers.Tests.Services
 {
     /// <summary>
     /// Characterization tests of <see cref="ProductService"/>: they pin the CURRENT behaviour

@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Refacto.DotNet.Controllers.Dtos.Product;
-using Refacto.DotNet.Controllers.Services;
+using Refacto.Dotnet.Services.Contracts;
 
 namespace Refacto.DotNet.Controllers.Controllers
 {

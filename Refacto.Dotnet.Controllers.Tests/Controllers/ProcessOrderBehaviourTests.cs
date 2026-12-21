@@ -4,10 +4,11 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
+using Refacto.DotNet.Controllers;
 using Refacto.Dotnet.Data.Memory;
 using Refacto.DotNet.Controllers.Dtos.Product;
 using Refacto.Dotnet.Data.Entities;
-using Refacto.DotNet.Controllers.Services;
+using Refacto.Dotnet.Services.Contracts;
 
 namespace Refacto.Dotnet.Controllers.Tests.Controllers
 {

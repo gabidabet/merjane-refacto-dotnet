@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Refacto.Dotnet.Data.Memory;
-using Refacto.Dotnet.Data.Contracts;
 using Refacto.DotNet.Controllers.Middleware;
-using Refacto.DotNet.Controllers.Services;
-using Refacto.DotNet.Controllers.Services.Impl;
+using Refacto.Dotnet.Data.Contracts;
+using Refacto.Dotnet.Data.Memory;
+using Refacto.Dotnet.Services;
+using Refacto.Dotnet.Services.Contracts;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -44,4 +44,7 @@ app.MapControllers();
 
 app.Run();
 
-public partial class Program { }
+namespace Refacto.DotNet.Controllers
+{
+    public partial class Program { }
+}

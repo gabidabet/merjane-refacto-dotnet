@@ -1,4 +1,4 @@
-namespace Refacto.DotNet.Controllers.Services
+namespace Refacto.Dotnet.Services.Contracts
 {
     /// <summary>Use case: apply the availability rules to every product of an order.</summary>
     public interface IProcessOrderUseCase
