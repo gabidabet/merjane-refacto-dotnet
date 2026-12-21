@@ -125,23 +125,6 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
         // ---------- HandleExpiredProduct ----------
 
         [Fact]
-        public void HandleExpiredProduct_WhenInStockAndNotExpired_DecrementsStockWithoutNotification()
-        {
-            // Arrange
-            Product product = Persist(new Product
-            {
-                Name = "Butter", Type = ProductType.Expirable, Available = 3, ExpiryDate = DateTime.Now.AddDays(10)
-            });
-
-            // Act
-            _sut.HandleExpiredProduct(product);
-
-            // Assert
-            Assert.Equal(2, Reload(product).Available);
-            _notifications.VerifyNoOtherCalls();
-        }
-
-        [Fact]
         public void HandleExpiredProduct_WhenExpired_NotifiesExpirationAndZeroesStock()
         {
             // Arrange
@@ -161,21 +144,70 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
         }
 
         [Fact]
-        public void HandleExpiredProduct_WhenOutOfStockButNotExpired_NotifiesExpiration()
+        public void HandleExpiredProduct_WhenOutOfStockButNotExpired_NotifiesDelayLikeANormalProduct()
         {
-            // Arrange (quirk: "expiration" notification is also sent for an empty, still valid product)
-            DateTime expiry = DateTime.Now.AddDays(10);
+            // Arrange: spec "vendus normalement tant qu'ils n'ont pas expiré": not expired, so it is simply out of stock
             Product product = Persist(new Product
             {
-                Name = "Yogurt", Type = ProductType.Expirable, Available = 0, ExpiryDate = expiry
+                Name = "Yogurt", Type = ProductType.Expirable, Available = 0, LeadTime = 4, ExpiryDate = DateTime.Now.AddDays(10)
             });
 
             // Act
             _sut.HandleExpiredProduct(product);
 
             // Assert
-            Assert.Equal(0, Reload(product).Available);
-            _notifications.Verify(n => n.SendExpirationNotification("Yogurt", expiry), Times.Once());
+            _notifications.Verify(n => n.SendDelayNotification(4, "Yogurt"), Times.Once());
+            _notifications.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public void HandleExpiredProduct_WhenOutOfStockNotExpiredAndNoLeadTime_DoesNothing()
+        {
+            // Arrange: same as a NORMAL product without lead time
+            Product product = Persist(new Product
+            {
+                Name = "Cream", Type = ProductType.Expirable, Available = 0, LeadTime = 0, ExpiryDate = DateTime.Now.AddDays(10)
+            });
+
+            // Act
+            _sut.HandleExpiredProduct(product);
+
+            // Assert
+            _notifications.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public void HandleExpiredProduct_WhenExpiringToday_IsNotConsideredExpired()
+        {
+            // Arrange: only a PASSED expiry date makes the product unavailable
+            Product product = Persist(new Product
+            {
+                Name = "Eggs", Type = ProductType.Expirable, Available = 0, LeadTime = 2, ExpiryDate = DateTime.Today
+            });
+
+            // Act
+            _sut.HandleExpiredProduct(product);
+
+            // Assert
+            _notifications.Verify(n => n.SendDelayNotification(2, "Eggs"), Times.Once());
+            _notifications.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public void HandleExpiredProduct_WhenOutOfStockWithoutExpiryDate_DoesNotCrash()
+        {
+            // Arrange: no expiry date means it cannot have expired
+            Product product = Persist(new Product
+            {
+                Name = "Honey", Type = ProductType.Expirable, Available = 0, LeadTime = 6, ExpiryDate = null
+            });
+
+            // Act
+            _sut.HandleExpiredProduct(product);
+
+            // Assert
+            _notifications.Verify(n => n.SendDelayNotification(6, "Honey"), Times.Once());
+            _notifications.VerifyNoOtherCalls();
         }
 
         // ---------- helpers ----------

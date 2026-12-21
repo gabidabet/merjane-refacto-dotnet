@@ -44,16 +44,16 @@ namespace Refacto.Dotnet.Services
 
         public void HandleExpiredProduct(Product p)
         {
-            if (p.Available > 0 && p.ExpiryDate > DateTime.Now)
+            if (p.ExpiryDate is DateTime expiry && expiry.Date < DateTime.Today)
             {
-                p.Available -= 1;
-                _products.Save(p);
-            }
-            else
-            {
-                _ns.SendExpirationNotification(p.Name, (DateTime)p.ExpiryDate);
+                _ns.SendExpirationNotification(p.Name, expiry);
                 p.Available = 0;
                 _products.Save(p);
+            }
+            else if (p.LeadTime > 0)
+            {
+                // Not expired, so only out of stock: same as a NORMAL product.
+                NotifyDelay(p.LeadTime, p);
             }
         }
     }

@@ -91,11 +91,11 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         }
 
         [Fact]
-        public async Task ExpirableProductGoesOutOfStock_CustomerIsNotifiedOnTheFollowingOrder()
+        public async Task ExpirableProductGoesOutOfStock_CustomerIsToldTheDelayNotThatItExpiredOnTheFollowingOrder()
         {
             // Arrange: only 1 unit left of a valid product
             DateTime expiry = DateTime.Now.AddDays(5);
-            Order order = await PersistOrder(new Product { Name = "Yogurt", Type = ProductType.Expirable, Available = 1, ExpiryDate = expiry });
+            Order order = await PersistOrder(new Product { Name = "Yogurt", Type = ProductType.Expirable, Available = 1, LeadTime = 3, ExpiryDate = expiry });
 
             // Act
             _ = await ProcessOrder(order.Id);
@@ -103,7 +103,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(0, Reload("Yogurt").Available);
-            Notifications.Verify(n => n.SendExpirationNotification("Yogurt", expiry), Times.Once());
+            Notifications.Verify(n => n.SendDelayNotification(3, "Yogurt"), Times.Once());
             Notifications.VerifyNoOtherCalls();
         }
 

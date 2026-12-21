@@ -10,6 +10,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 |---|---|---|---|
 | BR-01 | EXPIRABLE | Not sold on its expiry day | Fixed |
 | BR-02 | SEASONAL | First and last day of the season not sellable | Fixed |
+| BR-03 | EXPIRABLE | "Expired" message sent for a product that has not expired | Fixed |
 
 ## Entries
 
@@ -28,4 +29,12 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 - **Business rule now:** a seasonal product with stock is sold from the start date to the end date, both included. A restock that lands on the last day still fits the season. All seasonal comparisons are by day.
 - **Tests (written first, failed):** `ProcessOrderUseCaseTests.Execute_SeasonalProductOnFirstOrLastDayOfSeason_Sells` (2 cases) and `ProductServiceTests.HandleSeasonalProduct_OnLastDayOfSeasonWithNoLeadTime_NotifiesDelayNotUnavailable`.
 - **Change:** `ProcessOrderUseCase.ProcessSeasonal` uses `>=` and `<=` on dates; `ProductService.HandleSeasonalProduct` compares dates instead of date and time.
+
+### BR-03 - A product that has not expired is never reported as expired
+
+- **Spec:** "Ils peuvent être vendus normalement tant qu'ils n'ont pas expiré" (so out of stock before expiry is an ordinary out-of-stock) and "ne sont plus disponibles une fois la date d'expiration passée" (only a passed date is an expiration).
+- **Spotted:** an out-of-stock expirable product that had not expired still triggered the *expiration* notification, which told the customer something false. An expirable product without an expiry date and without stock also crashed the order.
+- **Business rule now:** expiration is announced only when the expiry date has passed. Otherwise an out-of-stock expirable product behaves as a NORMAL one: a delay notification when `LeadTime > 0`, nothing when it is 0. No expiry date means it cannot have expired.
+- **Tests (written first, failed):** `ProductServiceTests.HandleExpiredProduct_WhenOutOfStockButNotExpired_NotifiesDelayLikeANormalProduct`, `..._WhenOutOfStockNotExpiredAndNoLeadTime_DoesNothing`, `..._WhenExpiringToday_IsNotConsideredExpired`, `..._WhenOutOfStockWithoutExpiryDate_DoesNotCrash`, and the scenario `ExpirableProductGoesOutOfStock_CustomerIsToldTheDelayNotThatItExpiredOnTheFollowingOrder`.
+- **Change:** `ProductService.HandleExpiredProduct`. The old "sell" branch is removed: `ProcessOrderUseCase` already decides when to sell, and the test that pinned that unreachable branch was deleted with it.
 
