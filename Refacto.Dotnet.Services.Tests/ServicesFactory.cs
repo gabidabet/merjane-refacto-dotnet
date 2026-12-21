@@ -1,4 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Refacto.Dotnet.Data.Contracts;
 using Refacto.Dotnet.Services.Contracts;
@@ -20,6 +22,7 @@ namespace Refacto.Dotnet.Services.Tests
         {
             ServiceCollection services = new();
             _ = services.AddServices();
+            _ = services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
             // Registered last: they replace the real implementations.
             _ = services.AddSingleton((orders ?? new Mock<IOrderRepository>()).Object);
             _ = services.AddSingleton((products ?? new Mock<IProductRepository>()).Object);

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services.Contracts;
 
@@ -7,16 +8,19 @@ namespace Refacto.Dotnet.Services
     {
         private readonly IOrderService _orders;
         private readonly IProductService _productService;
+        private readonly ILogger<ProcessOrderUseCase> _logger;
 
-        public ProcessOrderUseCase(IOrderService orders, IProductService productService)
+        public ProcessOrderUseCase(IOrderService orders, IProductService productService, ILogger<ProcessOrderUseCase> logger)
         {
             _orders = orders;
             _productService = productService;
+            _logger = logger;
         }
 
         public long Execute(long orderId)
         {
             // NOTE: an unknown order id currently ends in a NullReferenceException (HTTP 500); pinned by tests.
+            _logger.LogInformation("Processing order {OrderId}", orderId);
             Order order = _orders.GetWithItems(orderId)!;
 
             List<Product> sold = new();
@@ -34,6 +38,7 @@ namespace Refacto.Dotnet.Services
                 _productService.Sell(p);
             }
 
+            _logger.LogInformation("Processed order {OrderId}: {SoldCount} of {ItemCount} products sold", order.Id, sold.Count, order.Items.Count);
             return order.Id;
         }
 

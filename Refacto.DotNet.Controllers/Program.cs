@@ -1,11 +1,25 @@
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
 using Refacto.DotNet.Controllers.Middleware;
 using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Services;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+// Logs go through OpenTelemetry: written to the console and, when OTEL_EXPORTER_OTLP_ENDPOINT is set, exported over OTLP.
+builder.Logging.AddOpenTelemetry(options =>
+{
+    options.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService("Refacto.DotNet.Controllers"));
+    options.IncludeFormattedMessage = true;
+    options.IncludeScopes = true;
+    _ = options.AddConsoleExporter();
+    if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
+    {
+        _ = options.AddOtlpExporter();
+    }
+});
 
+// Add services to the container.
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
