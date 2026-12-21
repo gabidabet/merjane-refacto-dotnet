@@ -56,7 +56,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         public async Task ProcessOrder_ReturnsOkWithOrderId()
         {
             // Arrange
-            Order order = await PersistOrder(new Product { Name = "USB Cable", Type = "NORMAL", Available = 1 });
+            Order order = await PersistOrder(new Product { Name = "USB Cable", Type = ProductType.Normal, Available = 1 });
 
             // Act
             HttpResponseMessage response = await Post(order.Id);
@@ -100,7 +100,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         public async Task ProcessOrder_NormalProductInStock_DecrementsStockWithoutNotification()
         {
             // Arrange
-            Order order = await PersistOrder(new Product { Name = "USB Cable", Type = "NORMAL", Available = 30, LeadTime = 15 });
+            Order order = await PersistOrder(new Product { Name = "USB Cable", Type = ProductType.Normal, Available = 30, LeadTime = 15 });
 
             // Act
             _ = await Post(order.Id);
@@ -114,7 +114,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         public async Task ProcessOrder_NormalProductOutOfStock_NotifiesDelay()
         {
             // Arrange
-            Order order = await PersistOrder(new Product { Name = "USB Dongle", Type = "NORMAL", Available = 0, LeadTime = 10 });
+            Order order = await PersistOrder(new Product { Name = "USB Dongle", Type = ProductType.Normal, Available = 0, LeadTime = 10 });
 
             // Act
             _ = await Post(order.Id);
@@ -129,7 +129,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         public async Task ProcessOrder_NormalProductOutOfStockWithoutLeadTime_DoesNothing()
         {
             // Arrange
-            Order order = await PersistOrder(new Product { Name = "Discontinued", Type = "NORMAL", Available = 0, LeadTime = 0 });
+            Order order = await PersistOrder(new Product { Name = "Discontinued", Type = ProductType.Normal, Available = 0, LeadTime = 0 });
 
             // Act
             _ = await Post(order.Id);
@@ -147,7 +147,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Watermelon", Type = "SEASONAL", Available = 30, LeadTime = 15,
+                Name = "Watermelon", Type = ProductType.Seasonal, Available = 30, LeadTime = 15,
                 SeasonStartDate = DateTime.Now.AddDays(-2), SeasonEndDate = DateTime.Now.AddDays(58)
             });
 
@@ -165,7 +165,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Grapes", Type = "SEASONAL", Available = 30, LeadTime = 15,
+                Name = "Grapes", Type = ProductType.Seasonal, Available = 30, LeadTime = 15,
                 SeasonStartDate = DateTime.Now.AddDays(180), SeasonEndDate = DateTime.Now.AddDays(240)
             });
 
@@ -184,7 +184,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange: the season ended 5 days ago, stock is still recorded
             Order order = await PersistOrder(new Product
             {
-                Name = "Cherries", Type = "SEASONAL", Available = 4, LeadTime = 30,
+                Name = "Cherries", Type = ProductType.Seasonal, Available = 4, LeadTime = 30,
                 SeasonStartDate = DateTime.Now.AddDays(-60), SeasonEndDate = DateTime.Now.AddDays(-5)
             });
 
@@ -203,7 +203,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Strawberry", Type = "SEASONAL", Available = 0, LeadTime = 5,
+                Name = "Strawberry", Type = ProductType.Seasonal, Available = 0, LeadTime = 5,
                 SeasonStartDate = DateTime.Now.AddDays(-10), SeasonEndDate = DateTime.Now.AddDays(60)
             });
 
@@ -223,7 +223,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             // Arrange
             Order order = await PersistOrder(new Product
             {
-                Name = "Butter", Type = "EXPIRABLE", Available = 30, LeadTime = 15, ExpiryDate = DateTime.Now.AddDays(26)
+                Name = "Butter", Type = ProductType.Expirable, Available = 30, LeadTime = 15, ExpiryDate = DateTime.Now.AddDays(26)
             });
 
             // Act
@@ -241,7 +241,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
             DateTime expiry = DateTime.Now.AddDays(-2);
             Order order = await PersistOrder(new Product
             {
-                Name = "Milk", Type = "EXPIRABLE", Available = 6, LeadTime = 90, ExpiryDate = expiry
+                Name = "Milk", Type = ProductType.Expirable, Available = 6, LeadTime = 90, ExpiryDate = expiry
             });
 
             // Act
@@ -259,7 +259,7 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         public async Task ProcessOrder_UnknownProductType_LeavesProductUntouched()
         {
             // Arrange
-            Order order = await PersistOrder(new Product { Name = "Mystery", Type = "OTHER", Available = 5, LeadTime = 2 });
+            Order order = await PersistOrder(new Product { Name = "Mystery", Type = ProductType.Unknown, Available = 5, LeadTime = 2 });
 
             // Act
             HttpResponseMessage response = await Post(order.Id);
@@ -274,8 +274,8 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
         public async Task ProcessOrder_OnlyAffectsProductsOfTheRequestedOrder()
         {
             // Arrange
-            _ = await PersistOrder(new Product { Name = "Other order item", Type = "NORMAL", Available = 10 });
-            Order target = await PersistOrder(new Product { Name = "Target item", Type = "NORMAL", Available = 10 });
+            _ = await PersistOrder(new Product { Name = "Other order item", Type = ProductType.Normal, Available = 10 });
+            Order target = await PersistOrder(new Product { Name = "Target item", Type = ProductType.Normal, Available = 10 });
 
             // Act
             _ = await Post(target.Id);

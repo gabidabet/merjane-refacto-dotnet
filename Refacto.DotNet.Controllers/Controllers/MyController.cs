@@ -32,7 +32,7 @@ namespace Refacto.DotNet.Controllers.Controllers
 
             foreach (Product p in products)
             {
-                if (p.Type == "NORMAL")
+                if (p.Type == ProductType.Normal)
                 {
                     if (p.Available > 0)
                     {
@@ -48,7 +48,7 @@ namespace Refacto.DotNet.Controllers.Controllers
                         }
                     }
                 }
-                else if (p.Type == "SEASONAL")
+                else if (p.Type == ProductType.Seasonal)
                 {
                     if (DateTime.Now.Date > p.SeasonStartDate && DateTime.Now.Date < p.SeasonEndDate && p.Available > 0)
                     {
@@ -60,7 +60,7 @@ namespace Refacto.DotNet.Controllers.Controllers
                         _ps.HandleSeasonalProduct(p);
                     }
                 }
-                else if (p.Type == "EXPIRABLE")
+                else if (p.Type == ProductType.Expirable)
                 {
                     if (p.Available > 0 && p.ExpiryDate > DateTime.Now.Date)
                     {

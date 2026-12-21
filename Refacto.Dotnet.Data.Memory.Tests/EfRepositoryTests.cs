@@ -24,13 +24,47 @@ namespace Refacto.Dotnet.Data.Memory.Tests
 
         public void Dispose() => _context.Dispose();
 
+        [Theory]
+        [InlineData(ProductType.Normal, "NORMAL")]
+        [InlineData(ProductType.Seasonal, "SEASONAL")]
+        [InlineData(ProductType.Expirable, "EXPIRABLE")]
+        public void ProductType_IsStoredAsUpperCaseText(ProductType type, string expectedText)
+        {
+            // Arrange
+            ProductTypeConverter converter = new();
+
+            // Act
+            object? stored = converter.ConvertToProvider(type);
+
+            // Assert
+            Assert.Equal(expectedText, stored);
+        }
+
+        [Theory]
+        [InlineData("NORMAL", ProductType.Normal)]
+        [InlineData("seasonal", ProductType.Seasonal)]
+        [InlineData("EXPIRABLE", ProductType.Expirable)]
+        [InlineData("OTHER", ProductType.Unknown)]
+        [InlineData("", ProductType.Unknown)]
+        public void ProductType_ReadsTextBackAndTreatsUnrecognisedAsUnknown(string text, ProductType expected)
+        {
+            // Arrange
+            ProductTypeConverter converter = new();
+
+            // Act
+            object? read = converter.ConvertFromProvider(text);
+
+            // Assert
+            Assert.Equal(expected, read);
+        }
+
         [Fact]
         public void GetWithItems_WhenOrderExists_ReturnsItWithItsProducts()
         {
             // Arrange
             _ = _context.Orders.Add(new Order
             {
-                Items = new List<Product> { new() { Name = "A", Type = "NORMAL" }, new() { Name = "B", Type = "NORMAL" } }
+                Items = new List<Product> { new() { Name = "A", Type = ProductType.Normal }, new() { Name = "B", Type = ProductType.Normal } }
             });
             _ = _context.SaveChanges();
             long id = _context.Orders.Single().Id;
@@ -57,7 +91,7 @@ namespace Refacto.Dotnet.Data.Memory.Tests
         public void Save_PersistsProductChanges()
         {
             // Arrange
-            Product product = new() { Name = "A", Type = "NORMAL", Available = 5 };
+            Product product = new() { Name = "A", Type = ProductType.Normal, Available = 5 };
             _ = _context.Products.Add(product);
             _ = _context.SaveChanges();
             product.Available = 4;
@@ -74,10 +108,10 @@ namespace Refacto.Dotnet.Data.Memory.Tests
         public void Save_WhenProductIsNotTracked_PersistsItsChanges()
         {
             // Arrange
-            _ = _context.Products.Add(new Product { Name = "A", Type = "NORMAL", Available = 5 });
+            _ = _context.Products.Add(new Product { Name = "A", Type = ProductType.Normal, Available = 5 });
             _ = _context.SaveChanges();
             _context.ChangeTracker.Clear();
-            Product detached = new() { Id = _context.Products.AsNoTracking().Single().Id, Name = "A", Type = "NORMAL", Available = 3 };
+            Product detached = new() { Id = _context.Products.AsNoTracking().Single().Id, Name = "A", Type = ProductType.Normal, Available = 3 };
 
             // Act
             _products.Save(detached);

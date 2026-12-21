@@ -18,7 +18,7 @@ namespace Refacto.Dotnet.Data.Entities
         public int Available { get; set; }
 
         [Column("type")]
-        public string? Type { get; set; }
+        public ProductType Type { get; set; }
 
         [Column("name")]
         public string? Name { get; set; }

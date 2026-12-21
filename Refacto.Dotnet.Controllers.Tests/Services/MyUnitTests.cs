@@ -27,7 +27,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             {
                 LeadTime = 15,
                 Available = 0,
-                Type = "NORMAL",
+                Type = ProductType.Normal,
                 Name = "RJ45 Cable"
             };
 

@@ -35,7 +35,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
         public void NotifyDelay_PersistsLeadTimeAndSendsDelayNotification()
         {
             // Arrange
-            Product product = Persist(new Product { Name = "RJ45 Cable", Type = "NORMAL", LeadTime = 3, Available = 0 });
+            Product product = Persist(new Product { Name = "RJ45 Cable", Type = ProductType.Normal, LeadTime = 3, Available = 0 });
 
             // Act
             _sut.NotifyDelay(15, product);
@@ -54,7 +54,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             // Arrange: now + 30 days > season end (in 10 days)
             Product product = Persist(new Product
             {
-                Name = "Watermelon", Type = "SEASONAL", LeadTime = 30, Available = 5,
+                Name = "Watermelon", Type = ProductType.Seasonal, LeadTime = 30, Available = 5,
                 SeasonStartDate = DateTime.Now.AddDays(-20), SeasonEndDate = DateTime.Now.AddDays(10)
             });
 
@@ -73,7 +73,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             // Arrange: season starts in 30 days, ends in 90, restock lead time is short
             Product product = Persist(new Product
             {
-                Name = "Grapes", Type = "SEASONAL", LeadTime = 5, Available = 7,
+                Name = "Grapes", Type = ProductType.Seasonal, LeadTime = 5, Available = 7,
                 SeasonStartDate = DateTime.Now.AddDays(30), SeasonEndDate = DateTime.Now.AddDays(90)
             });
 
@@ -92,7 +92,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             // Arrange: in season, plenty of time left, but no stock was available
             Product product = Persist(new Product
             {
-                Name = "Strawberry", Type = "SEASONAL", LeadTime = 5, Available = 0,
+                Name = "Strawberry", Type = ProductType.Seasonal, LeadTime = 5, Available = 0,
                 SeasonStartDate = DateTime.Now.AddDays(-10), SeasonEndDate = DateTime.Now.AddDays(60)
             });
 
@@ -112,7 +112,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             // Arrange
             Product product = Persist(new Product
             {
-                Name = "Butter", Type = "EXPIRABLE", Available = 3, ExpiryDate = DateTime.Now.AddDays(10)
+                Name = "Butter", Type = ProductType.Expirable, Available = 3, ExpiryDate = DateTime.Now.AddDays(10)
             });
 
             // Act
@@ -130,7 +130,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             DateTime expiry = DateTime.Now.AddDays(-2);
             Product product = Persist(new Product
             {
-                Name = "Milk", Type = "EXPIRABLE", Available = 6, ExpiryDate = expiry
+                Name = "Milk", Type = ProductType.Expirable, Available = 6, ExpiryDate = expiry
             });
 
             // Act
@@ -149,7 +149,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             DateTime expiry = DateTime.Now.AddDays(10);
             Product product = Persist(new Product
             {
-                Name = "Yogurt", Type = "EXPIRABLE", Available = 0, ExpiryDate = expiry
+                Name = "Yogurt", Type = ProductType.Expirable, Available = 0, ExpiryDate = expiry
             });
 
             // Act

@@ -22,6 +22,10 @@ namespace Refacto.Dotnet.Data.Memory
                 .HasMany(o => o.Items)
                 .WithMany(); // Since Product doesn't have a collection for Order
 
+            _ = modelBuilder.Entity<Product>()
+                .Property(p => p.Type)
+                .HasConversion<ProductTypeConverter>();
+
         }
 
 
