@@ -1,23 +1,23 @@
-﻿using Refacto.DotNet.Controllers.Database.Context;
-using Refacto.DotNet.Controllers.Entities;
+﻿using Refacto.DotNet.Controllers.Entities;
+using Refacto.DotNet.Controllers.Repositories;
 
 namespace Refacto.DotNet.Controllers.Services.Impl
 {
     public class ProductService
     {
         private readonly INotificationService _ns;
-        private readonly AppDbContext _ctx;
+        private readonly IProductRepository _products;
 
-        public ProductService(INotificationService ns, AppDbContext ctx)
+        public ProductService(INotificationService ns, IProductRepository products)
         {
             _ns = ns;
-            _ctx = ctx;
+            _products = products;
         }
 
         public void NotifyDelay(int leadTime, Product p)
         {
             p.LeadTime = leadTime;
-            _ = _ctx.SaveChanges();
+            _products.Save(p);
             _ns.SendDelayNotification(leadTime, p.Name);
         }
 
@@ -27,12 +27,12 @@ namespace Refacto.DotNet.Controllers.Services.Impl
             {
                 _ns.SendOutOfStockNotification(p.Name);
                 p.Available = 0;
-                _ = _ctx.SaveChanges();
+                _products.Save(p);
             }
             else if (p.SeasonStartDate > DateTime.Now)
             {
                 _ns.SendOutOfStockNotification(p.Name);
-                _ = _ctx.SaveChanges();
+                _products.Save(p);
             }
             else
             {
@@ -45,13 +45,13 @@ namespace Refacto.DotNet.Controllers.Services.Impl
             if (p.Available > 0 && p.ExpiryDate > DateTime.Now)
             {
                 p.Available -= 1;
-                _ = _ctx.SaveChanges();
+                _products.Save(p);
             }
             else
             {
                 _ns.SendExpirationNotification(p.Name, (DateTime)p.ExpiryDate);
                 p.Available = 0;
-                _ = _ctx.SaveChanges();
+                _products.Save(p);
             }
         }
     }

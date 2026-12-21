@@ -1,8 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using Moq;
-using Moq.EntityFrameworkCore;
-using Refacto.DotNet.Controllers.Database.Context;
+﻿using Moq;
 using Refacto.DotNet.Controllers.Entities;
+using Refacto.DotNet.Controllers.Repositories;
 using Refacto.DotNet.Controllers.Services;
 using Refacto.DotNet.Controllers.Services.Impl;
 
@@ -11,17 +9,14 @@ namespace Refacto.DotNet.Controllers.Tests.Services
     public class MyUnitTests
     {
         private readonly Mock<INotificationService> _mockNotificationService;
-        private readonly Mock<AppDbContext> _mockDbContext;
-        private readonly Mock<DbSet<Product>> _mockDbSet;
+        private readonly Mock<IProductRepository> _mockProducts;
         private readonly ProductService _productService;
 
         public MyUnitTests()
         {
             _mockNotificationService = new Mock<INotificationService>();
-            _mockDbContext = new Mock<AppDbContext>();
-            _mockDbSet = new Mock<DbSet<Product>>();
-            _ = _mockDbContext.Setup(x => x.Products).ReturnsDbSet(Array.Empty<Product>());
-            _productService = new ProductService(_mockNotificationService.Object, _mockDbContext.Object);
+            _mockProducts = new Mock<IProductRepository>();
+            _productService = new ProductService(_mockNotificationService.Object, _mockProducts.Object);
         }
 
         [Fact]
@@ -42,7 +37,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
             // THEN
             Assert.Equal(0, product.Available);
             Assert.Equal(15, product.LeadTime);
-            _mockDbContext.Verify(ctx => ctx.SaveChanges(), Times.Once());
+            _mockProducts.Verify(repo => repo.Save(product), Times.Once());
             _mockNotificationService.Verify(service => service.SendDelayNotification(product.LeadTime, product.Name), Times.Once());
         }
     }

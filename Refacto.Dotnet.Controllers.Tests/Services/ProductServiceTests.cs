@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Moq;
 using Refacto.DotNet.Controllers.Database.Context;
 using Refacto.DotNet.Controllers.Entities;
+using Refacto.DotNet.Controllers.Repositories.Impl;
 using Refacto.DotNet.Controllers.Services;
 using Refacto.DotNet.Controllers.Services.Impl;
 
@@ -24,7 +25,7 @@ namespace Refacto.DotNet.Controllers.Tests.Services
                 .UseInMemoryDatabase($"ProductServiceTests-{Guid.NewGuid()}")
                 .Options;
             _context = new AppDbContext(options);
-            _sut = new ProductService(_notifications.Object, _context);
+            _sut = new ProductService(_notifications.Object, new EfProductRepository(_context));
         }
 
         public void Dispose() => _context.Dispose();
