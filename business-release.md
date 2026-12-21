@@ -18,7 +18,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 
 ### BR-01 - An expirable product is still sellable on its expiry day
 
-- **Spec:** "Ils peuvent être vendus normalement tant qu'ils n'ont pas expiré, mais ne sont plus disponibles une fois la date d'expiration passée."
+- **Spec:** "They can be sold normally as long as they have not expired, but are no longer available once the expiry date has passed." (French original: "Ils peuvent être vendus normalement tant qu'ils n'ont pas expiré, mais ne sont plus disponibles une fois la date d'expiration passée.")
 - **Spotted:** the order was only sold when `ExpiryDate > today`, so a product expiring today was already refused although its date had not passed yet.
 - **Business rule now:** an expirable product with stock is sold up to and including its expiry date.
 - **Test (written first, failed with stock 2 instead of 1):** `ProcessOrderUseCaseTests.Execute_ExpirableProductExpiringToday_StillSells`.
@@ -26,7 +26,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 
 ### BR-02 - The first and last day of a season belong to the season
 
-- **Spec:** "Les produits SEASONAL ne sont disponibles qu'à certaines périodes de l'année." and "si ce délai dépasse la saison de disponibilité, le produit est considéré comme non disponible."
+- **Spec:** "SEASONAL products are only available during certain periods of the year." and "if this delay exceeds the availability season, the product is considered unavailable."
 - **Spotted:** a product was sold only strictly between the start and the end date, so on the first and the last day of the season it was refused even with stock. The unavailable check also compared a date with the current date and time, so on the last day a restock arriving today was already called "beyond the season".
 - **Business rule now:** a seasonal product with stock is sold from the start date to the end date, both included. A restock that lands on the last day still fits the season. All seasonal comparisons are by day.
 - **Tests (written first, failed):** `ProcessOrderUseCaseTests.Execute_SeasonalProductOnFirstOrLastDayOfSeason_Sells` (2 cases) and `ProductServiceTests.HandleSeasonalProduct_OnLastDayOfSeasonWithNoLeadTime_NotifiesDelayNotUnavailable`.
@@ -34,7 +34,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 
 ### BR-03 - A product that has not expired is never reported as expired
 
-- **Spec:** "Ils peuvent être vendus normalement tant qu'ils n'ont pas expiré" (so out of stock before expiry is an ordinary out-of-stock) and "ne sont plus disponibles une fois la date d'expiration passée" (only a passed date is an expiration).
+- **Spec:** "They can be sold normally as long as they have not expired" (so out of stock before expiry is an ordinary out-of-stock) and "are no longer available once the expiry date has passed" (only a passed date is an expiration).
 - **Spotted:** an out-of-stock expirable product that had not expired still triggered the *expiration* notification, which told the customer something false. An expirable product without an expiry date and without stock also crashed the order.
 - **Business rule now:** expiration is announced only when the expiry date has passed. Otherwise an out-of-stock expirable product behaves as a NORMAL one: a delay notification when `LeadTime > 0`, nothing when it is 0. No expiry date means it cannot have expired.
 - **Tests (written first, failed):** `ProductServiceTests.HandleExpiredProduct_WhenOutOfStockButNotExpired_NotifiesDelayLikeANormalProduct`, `..._WhenOutOfStockNotExpiredAndNoLeadTime_DoesNothing`, `..._WhenExpiringToday_IsNotConsideredExpired`, `..._WhenOutOfStockWithoutExpiryDate_DoesNotCrash`, and the scenario `ExpirableProductGoesOutOfStock_CustomerIsToldTheDelayNotThatItExpiredOnTheFollowingOrder`.
@@ -42,7 +42,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 
 ### BR-04 - A product that is "considered unavailable" keeps its recorded stock
 
-- **Spec:** "le produit est considéré comme non disponible" (seasonal) and "ne sont plus disponibles" (expirable). The spec only says the customer is told; it never says the stock is deleted.
+- **Spec:** "the product is considered unavailable" (seasonal) and "are no longer available" (expirable). The spec only says the customer is told; it never says the stock is deleted.
 - **Spotted:** when a seasonal product could not be restocked within the season, or an expirable product had expired, `Available` was set to 0 and saved. The real quantity was lost, so a corrected date, a new season or a stock count could not bring it back.
 - **Business rule now:** unavailability is announced by notification only. `Available` is only ever decreased by a sale.
 - **Tests (written first, failed):** `ProductServiceTests` (`..._NotifiesOutOfStockAndKeepsStock`, `..._NotifiesExpirationAndKeepsStock`), `ProcessOrderBehaviourTests` (seasonal after season end, expirable expired) and the mixed-basket scenario.
@@ -50,7 +50,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 
 ### BR-05 - Stock is decremented at the end of the order
 
-- **Spec:** "À la fin de chaque commande, notre système décrémente la valeur available pour chaque produit commandé."
+- **Spec:** "At the end of each order, our system decrements the available value for each ordered product."
 - **Spotted:** each product was decremented and saved the moment it was handled, in the middle of the order, so the stock of a product already differed from the start of the order while the rest of the order was still being decided.
 - **Business rule now:** every product of the order is first judged (sell, or notify) against the stock as it was when the order started; then, at the end, `Available` is decremented and saved for each product that was sold.
 - **Test (written first, failed with stock 1 instead of 2):** `ProcessOrderUseCaseTests.Execute_DecrementsStockOnlyAfterEveryProductOfTheOrderWasProcessed`.

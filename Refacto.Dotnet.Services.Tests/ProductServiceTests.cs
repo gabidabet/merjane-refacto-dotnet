@@ -54,7 +54,7 @@ namespace Refacto.Dotnet.Services.Tests
             // Act
             _sut.HandleSeasonalProduct(product);
 
-            // Assert: spec "considéré comme non disponible": the customer is told, the recorded stock is not rewritten
+            // Assert: spec: the product is considered unavailable: the customer is told, the recorded stock is not rewritten
             Assert.Equal(5, product.Available);
             _products.Verify(r => r.Save(It.IsAny<Product>()), Times.Never());
             _notifications.Verify(n => n.SendOutOfStockNotification("Watermelon"), Times.Once());
@@ -132,7 +132,7 @@ namespace Refacto.Dotnet.Services.Tests
             // Act
             _sut.HandleExpiredProduct(product);
 
-            // Assert: spec "ne sont plus disponibles": the customer is told, the recorded stock is not rewritten
+            // Assert: spec: expired products are no longer available: the customer is told, the recorded stock is not rewritten
             Assert.Equal(6, product.Available);
             _products.Verify(r => r.Save(It.IsAny<Product>()), Times.Never());
             _notifications.Verify(n => n.SendExpirationNotification("Milk", expiry), Times.Once());
@@ -142,7 +142,7 @@ namespace Refacto.Dotnet.Services.Tests
         [Fact]
         public void HandleExpiredProduct_WhenOutOfStockButNotExpired_NotifiesDelayLikeANormalProduct()
         {
-            // Arrange: spec "vendus normalement tant qu'ils n'ont pas expiré": not expired, so it is simply out of stock
+            // Arrange: spec: sold normally as long as not expired; not expired, so it is simply out of stock
             Product product = new Product
             {
                 Name = "Yogurt", Type = ProductType.Expirable, Available = 0, LeadTime = 4, ExpiryDate = DateTime.Now.AddDays(10)

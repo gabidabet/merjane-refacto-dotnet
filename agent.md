@@ -11,6 +11,7 @@ Your job is to improve the code without changing its observable behaviour. Focus
 
 ## 1. Hard rules (from README)
 
+- **Everything in the codebase is written in English**: identifiers, comments, XML docs, test names, string literals, commit messages and documentation. Never add French. The only French allowed is the original spec `docs/cahier-des-charges.md` (and short quoted excerpts of it, always accompanied by an English translation).
 - Ignore DB migrations (there are none; EF InMemory is used).
 - **Do NOT modify** files carrying `// WARN: Should not be changed during the exercise`:
   - `Refacto.Dotnet.Services.Contracts/INotificationService.cs`

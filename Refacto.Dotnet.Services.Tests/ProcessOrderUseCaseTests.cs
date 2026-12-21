@@ -114,7 +114,7 @@ namespace Refacto.Dotnet.Services.Tests
         [InlineData(-10, 0)]  // season ends today
         public void Execute_SeasonalProductOnFirstOrLastDayOfSeason_Sells(int startOffsetDays, int endOffsetDays)
         {
-            // Arrange: spec "disponibles à certaines périodes": the boundary days belong to the season
+            // Arrange: spec: seasonal products are only available during certain periods; the boundary days belong to the season
             Product p = GivenOrderWith(new Product
             {
                 Type = ProductType.Seasonal, Available = 3,
@@ -165,7 +165,7 @@ namespace Refacto.Dotnet.Services.Tests
         [Fact]
         public void Execute_ExpirableProductExpiringToday_StillSells()
         {
-            // Arrange: spec "vendus normalement tant qu'ils n'ont pas expiré": the expiry day itself is still valid
+            // Arrange: spec: expirable products are sold normally as long as they have not expired; the expiry day itself is still valid
             Product p = GivenOrderWith(new Product { Type = ProductType.Expirable, Available = 2, ExpiryDate = DateTime.Today });
 
             // Act
@@ -180,7 +180,7 @@ namespace Refacto.Dotnet.Services.Tests
         [Fact]
         public void Execute_DecrementsStockOnlyAfterEveryProductOfTheOrderWasProcessed()
         {
-            // Arrange: spec "À la fin de chaque commande, [...] décrémente la valeur available pour chaque produit commandé"
+            // Arrange: spec: at the end of each order, the available stock of every ordered product is decremented
             Product sellable = new() { Name = "A", Type = ProductType.Normal, Available = 2 };
             Product soldOut = new() { Name = "B", Type = ProductType.Normal, Available = 0, LeadTime = 3 };
             _ = _orders.Setup(o => o.GetWithItems(7)).Returns(new Order { Id = 7, Items = new List<Product> { sellable, soldOut } });
