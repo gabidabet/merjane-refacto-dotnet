@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Data.Contracts;
+using Refacto.DotNet.Controllers.Middleware;
 using Refacto.DotNet.Controllers.Services;
 using Refacto.DotNet.Controllers.Services.Impl;
 
@@ -25,6 +26,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline.
+// First, so it wraps everything below.
+_ = app.UseMiddleware<GlobalExceptionMiddleware>();
+
 if (app.Environment.IsDevelopment())
 {
     _ = app.UseSwagger();

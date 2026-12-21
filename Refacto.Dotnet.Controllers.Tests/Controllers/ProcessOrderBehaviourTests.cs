@@ -92,6 +92,8 @@ namespace Refacto.Dotnet.Controllers.Tests.Controllers
 
             // Assert
             Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            // the global exception middleware answers with a generic problem+json
+            Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         }
 
         // ---------- NORMAL ----------
