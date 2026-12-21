@@ -178,6 +178,25 @@ namespace Refacto.Dotnet.Controllers.Tests.Services
         }
 
         [Fact]
+        public void Execute_DecrementsStockOnlyAfterEveryProductOfTheOrderWasProcessed()
+        {
+            // Arrange: spec "À la fin de chaque commande, [...] décrémente la valeur available pour chaque produit commandé"
+            Product sellable = new() { Name = "A", Type = ProductType.Normal, Available = 2 };
+            Product soldOut = new() { Name = "B", Type = ProductType.Normal, Available = 0, LeadTime = 3 };
+            _ = _orders.Setup(o => o.GetWithItems(7)).Returns(new Order { Id = 7, Items = new List<Product> { sellable, soldOut } });
+            int stockSeenWhileProcessingTheSecondProduct = -1;
+            _ = _productService.Setup(s => s.NotifyDelay(3, soldOut)).Callback(() => stockSeenWhileProcessingTheSecondProduct = sellable.Available);
+
+            // Act
+            _ = _sut.Execute(7);
+
+            // Assert
+            Assert.Equal(2, stockSeenWhileProcessingTheSecondProduct);
+            Assert.Equal(1, sellable.Available);
+            _products.Verify(r => r.Save(sellable), Times.Once);
+        }
+
+        [Fact]
         public void Execute_ExpirableProductExpired_DelegatesToProductService()
         {
             // Arrange

@@ -12,6 +12,7 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 | BR-02 | SEASONAL | First and last day of the season not sellable | Fixed |
 | BR-03 | EXPIRABLE | "Expired" message sent for a product that has not expired | Fixed |
 | BR-04 | SEASONAL, EXPIRABLE | Stock erased when a product is "considered unavailable" | Fixed |
+| BR-05 | ALL | Stock decremented during the order, not at its end | Fixed |
 
 ## Entries
 
@@ -46,4 +47,12 @@ Commit titles start with the entry id (`BR-01`, `BR-02`, ...). Find the code cha
 - **Business rule now:** unavailability is announced by notification only. `Available` is only ever decreased by a sale.
 - **Tests (written first, failed):** `ProductServiceTests` (`..._NotifiesOutOfStockAndKeepsStock`, `..._NotifiesExpirationAndKeepsStock`), `ProcessOrderBehaviourTests` (seasonal after season end, expirable expired) and the mixed-basket scenario.
 - **Change:** `ProductService.HandleSeasonalProduct` and `HandleExpiredProduct` no longer set `Available = 0` or save.
+
+### BR-05 - Stock is decremented at the end of the order
+
+- **Spec:** "À la fin de chaque commande, notre système décrémente la valeur available pour chaque produit commandé."
+- **Spotted:** each product was decremented and saved the moment it was handled, in the middle of the order, so the stock of a product already differed from the start of the order while the rest of the order was still being decided.
+- **Business rule now:** every product of the order is first judged (sell, or notify) against the stock as it was when the order started; then, at the end, `Available` is decremented and saved for each product that was sold.
+- **Test (written first, failed with stock 1 instead of 2):** `ProcessOrderUseCaseTests.Execute_DecrementsStockOnlyAfterEveryProductOfTheOrderWasProcessed`.
+- **Change:** `ProcessOrderUseCase.Execute` collects the sellable products in the loop (`TryProcess`) and sells them after it.
 

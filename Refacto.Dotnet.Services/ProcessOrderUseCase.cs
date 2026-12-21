@@ -22,62 +22,78 @@ namespace Refacto.Dotnet.Services
             // NOTE: an unknown order id currently ends in a NullReferenceException (HTTP 500); pinned by tests.
             Order order = _orders.GetWithItems(orderId)!;
 
+            List<Product> sold = new();
             foreach (Product p in order.Items)
             {
-                switch (p.Type)
+                if (TryProcess(p))
                 {
-                    case ProductType.Normal:
-                        ProcessNormal(p);
-                        break;
-                    case ProductType.Seasonal:
-                        ProcessSeasonal(p);
-                        break;
-                    case ProductType.Expirable:
-                        ProcessExpirable(p);
-                        break;
+                    sold.Add(p);
                 }
+            }
+
+            // Spec: stock is decremented at the end of the order, once every product has been handled.
+            foreach (Product p in sold)
+            {
+                Sell(p);
             }
 
             return order.Id;
         }
 
-        private void ProcessNormal(Product p)
+        /// <summary>Returns true when the product can be sold; otherwise the customer is notified as its type requires.</summary>
+        private bool TryProcess(Product p)
         {
-            if (p.Available > 0)
+            switch (p.Type)
             {
-                Sell(p);
-            }
-            else if (p.LeadTime > 0)
-            {
-                _productService.NotifyDelay(p.LeadTime, p);
+                case ProductType.Normal:
+                    return ProcessNormal(p);
+                case ProductType.Seasonal:
+                    return ProcessSeasonal(p);
+                case ProductType.Expirable:
+                    return ProcessExpirable(p);
+                default:
+                    return false;
             }
         }
 
-        private void ProcessSeasonal(Product p)
+        private bool ProcessNormal(Product p)
+        {
+            if (p.Available > 0)
+            {
+                return true;
+            }
+
+            if (p.LeadTime > 0)
+            {
+                _productService.NotifyDelay(p.LeadTime, p);
+            }
+
+            return false;
+        }
+
+        private bool ProcessSeasonal(Product p)
         {
             // The first and last day of the season belong to the season.
             DateTime today = DateTime.Today;
             if (today >= p.SeasonStartDate?.Date && today <= p.SeasonEndDate?.Date && p.Available > 0)
             {
-                Sell(p);
+                return true;
             }
-            else
-            {
-                _productService.HandleSeasonalProduct(p);
-            }
+
+            _productService.HandleSeasonalProduct(p);
+            return false;
         }
 
-        private void ProcessExpirable(Product p)
+        private bool ProcessExpirable(Product p)
         {
             // The expiry day itself is still valid: a product is unavailable once its expiry date has passed.
             if (p.Available > 0 && p.ExpiryDate?.Date >= DateTime.Today)
             {
-                Sell(p);
+                return true;
             }
-            else
-            {
-                _productService.HandleExpiredProduct(p);
-            }
+
+            _productService.HandleExpiredProduct(p);
+            return false;
         }
 
         private void Sell(Product p)
