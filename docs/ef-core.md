@@ -53,7 +53,7 @@ Read [`agent.md`](../agent.md) first. This file only covers the EF-specific part
 
 - **Domain and use-case rules: no EF at all.** Test them against fake or mocked ports (`IOrderRepository`, `IProductRepository`, `IClock`, `INotificationService`).
 - **Never mock `DbContext` or `DbSet`.** Mock the port, or use a real context. (The generic skill suggests mocking `DbSet`; we don't.)
-- **Adapter tests** (`Repositories/EfRepositoryTests.cs`): a real `AppDbContext` on InMemory with a unique database name per test (`Guid.NewGuid()`), so tests are isolated and parallel-safe.
+- **Adapter tests** (`Refacto.Dotnet.Data.Memory.Tests/EfRepositoryTests.cs`): a real `AppDbContext` on InMemory with a unique database name per test (`Guid.NewGuid()`), so tests are isolated and parallel-safe.
 - InMemory is **not a relational database**: it ignores transactions, constraints, and concurrency tokens, and it doesn't support `ExecuteUpdate`. When a change relies on those, switch that adapter's tests to SQLite in-memory (`Microsoft.EntityFrameworkCore.Sqlite`, `DataSource=:memory:`, keep the connection open). Add the package only when needed.
 - Integration tests keep `[Collection("Sequential")]` and replace the `DbContextOptions` registration with an isolated database, as `ApiIntegrationTestBase` does.
 - Assert persisted state by reloading with `AsNoTracking()` or `ChangeTracker.Clear()`, not by inspecting the in-memory instance you passed in.

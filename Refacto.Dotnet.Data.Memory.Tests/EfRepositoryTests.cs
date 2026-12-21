@@ -3,7 +3,7 @@ using Refacto.Dotnet.Data.Memory;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Data.Contracts;
 
-namespace Refacto.DotNet.Controllers.Tests.Repositories
+namespace Refacto.Dotnet.Data.Memory.Tests
 {
     /// <summary>Tests of the EF adapters behind the repository ports (real EF InMemory context).</summary>
     public class EfRepositoryTests : IDisposable
