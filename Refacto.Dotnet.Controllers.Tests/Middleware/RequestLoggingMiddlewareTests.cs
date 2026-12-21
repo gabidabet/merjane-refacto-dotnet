@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Refacto.DotNet.Controllers.Middleware;
 using Xunit;
@@ -50,6 +50,19 @@ namespace Refacto.Dotnet.Controllers.Tests.Middleware
             // Assert
             Assert.Equal(expected, _logger.Entries[^1].Level);
             Assert.Contains($"responded {status}", _logger.Entries[^1].Message);
+        }
+
+        [Fact]
+        public async Task Invoke_WhenTheRequestIsSlow_LogsTheEndAsWarning()
+        {
+            // Arrange
+            RequestLoggingMiddleware sut = new(_ => Task.CompletedTask, _logger, TimeSpan.Zero);
+
+            // Act
+            await sut.InvokeAsync(ContextFor("GET", "/slow"));
+
+            // Assert
+            Assert.Equal(LogLevel.Warning, _logger.Entries[^1].Level);
         }
 
         [Fact]
