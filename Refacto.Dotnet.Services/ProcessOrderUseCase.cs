@@ -1,4 +1,3 @@
-using Refacto.Dotnet.Data.Contracts;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services.Contracts;
 
@@ -6,10 +5,10 @@ namespace Refacto.Dotnet.Services
 {
     internal class ProcessOrderUseCase : IProcessOrderUseCase
     {
-        private readonly IOrderRepository _orders;
+        private readonly IOrderService _orders;
         private readonly IProductService _productService;
 
-        public ProcessOrderUseCase(IOrderRepository orders, IProductService productService)
+        public ProcessOrderUseCase(IOrderService orders, IProductService productService)
         {
             _orders = orders;
             _productService = productService;

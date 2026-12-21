@@ -1,4 +1,3 @@
-using Refacto.Dotnet.Data.Contracts;
 using Moq;
 using Refacto.Dotnet.Data.Entities;
 using Refacto.Dotnet.Services;
@@ -9,13 +8,13 @@ namespace Refacto.Dotnet.Services.Tests
     /// <summary>Unit tests of the order use case with every port mocked (no web host, no DB).</summary>
     public class ProcessOrderUseCaseTests
     {
-        private readonly Mock<IOrderRepository> _orders = new();
+        private readonly Mock<IOrderService> _orders = new();
         private readonly Mock<IProductService> _productService = new();
         private readonly IProcessOrderUseCase _sut;
 
         public ProcessOrderUseCaseTests()
         {
-            _sut = ServicesFactory.Create<IProcessOrderUseCase>(_orders, productService: _productService);
+            _sut = ServicesFactory.Create<IProcessOrderUseCase>(orderService: _orders, productService: _productService);
         }
 
         private Product GivenOrderWith(Product product)

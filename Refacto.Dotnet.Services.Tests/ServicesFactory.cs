@@ -15,6 +15,7 @@ namespace Refacto.Dotnet.Services.Tests
             Mock<IOrderRepository>? orders = null,
             Mock<IProductRepository>? products = null,
             Mock<INotificationService>? notifications = null,
+            Mock<IOrderService>? orderService = null,
             Mock<IProductService>? productService = null) where T : notnull
         {
             ServiceCollection services = new();
@@ -23,6 +24,11 @@ namespace Refacto.Dotnet.Services.Tests
             _ = services.AddSingleton((orders ?? new Mock<IOrderRepository>()).Object);
             _ = services.AddSingleton((products ?? new Mock<IProductRepository>()).Object);
             _ = services.AddSingleton((notifications ?? new Mock<INotificationService>()).Object);
+            if (orderService is not null)
+            {
+                _ = services.AddSingleton(orderService.Object);
+            }
+
             if (productService is not null)
             {
                 _ = services.AddSingleton(productService.Object);

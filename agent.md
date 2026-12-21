@@ -47,7 +47,7 @@ Refacto.DotNet.Controllers/
 Refacto.Dotnet.Services.Contracts/    IProductService, INotificationService (frozen)
 Refacto.Dotnet.Services/              ProcessOrderUseCase (order loop + per-type rules), ProductService (rules + persistence call), NotificationService (no-op adapter, frozen)
 Refacto.Dotnet.Data.Entities/         Order.cs, Product.cs (entities = also the domain model)
-Refacto.Dotnet.Data.Contracts/        data ports: IOrderRepository, IProductRepository (no EF reference)
+Refacto.Dotnet.Data.Contracts/        data ports: IOrderRepository, IProductRepository (no EF reference); repositories are only used by services (`OrderService`, `ProductService`), never by use cases
 Refacto.Dotnet.Data.Memory/           EF adapters on the InMemory DB: AppDbContext (Order <-> Product many-to-many, no back-nav), EfOrderRepository, EfProductRepository
 Refacto.Dotnet.Controllers.Tests/
   Controllers/MyControllerIntegrationTests.cs   WebApplicationFactory, mocked INotificationService, 6 products
